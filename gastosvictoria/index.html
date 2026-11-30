@@ -5,96 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Accesorios Victoria · Control</title>
 <style>
-  :root{
-    --negro:#0B0B0C; --panel:#141416; --panel2:#1B1B1E; --oro:#D4AF37; --oro-claro:#F2D999;
-    --oro-oscuro:#9C7C2E; --crema:#F5F2EA; --rojo:#C0504D; --verde:#4E9A51;
-  }
+  :root{--negro:#0B0B0C;--panel:#141416;--panel2:#1B1B1E;--oro:#D4AF37;--oro-claro:#F2D999;--oro-oscuro:#9C7C2E;--crema:#F5F2EA}
   *{box-sizing:border-box}
   body{margin:0;background:var(--negro);color:var(--crema);font-family:"Helvetica Neue",Arial,sans-serif}
   h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;margin:0}
   .oculto{display:none !important}
-
-  /* ---------- login ---------- */
-  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
-    background:radial-gradient(800px 500px at 50% -10%, rgba(212,175,55,.18), transparent 60%), var(--negro)}
-  .tarjeta{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid rgba(212,175,55,.45);
-    border-radius:16px;padding:34px 30px;width:100%;max-width:380px;box-shadow:0 30px 60px -30px #000}
+  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(800px 500px at 50% -10%,rgba(212,175,55,.18),transparent 60%),var(--negro)}
+  .tarjeta{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:34px 30px;width:100%;max-width:380px;box-shadow:0 30px 60px -30px #000}
   .marca{text-align:center;color:var(--oro);letter-spacing:.28em;font-size:11px;margin-bottom:6px}
   .tarjeta h1{text-align:center;color:var(--oro-claro);font-size:26px;margin-bottom:24px}
   label{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--oro);margin:14px 0 6px}
-  input,select,textarea{width:100%;padding:11px 12px;border-radius:9px;background:#0F0F11;color:var(--crema);
-    border:1px solid rgba(212,175,55,.35);font-size:14px;font-family:inherit}
+  input,select,textarea{width:100%;padding:11px 12px;border-radius:9px;background:#0F0F11;color:var(--crema);border:1px solid rgba(212,175,55,.35);font-size:14px;font-family:inherit}
   input:focus,select:focus{outline:none;border-color:var(--oro)}
   button{cursor:pointer;font-family:inherit}
-  .btn{width:100%;margin-top:22px;padding:12px;border-radius:10px;border:0;font-size:14px;letter-spacing:.06em;
-    background:linear-gradient(180deg,var(--oro-claro),var(--oro-oscuro));color:#241C05;font-weight:700}
-  .btn:hover{filter:brightness(1.08)}
+  .btn{width:100%;margin-top:22px;padding:12px;border-radius:10px;border:0;font-size:14px;letter-spacing:.06em;background:linear-gradient(180deg,var(--oro-claro),var(--oro-oscuro));color:#241C05;font-weight:700}
   .error{color:#FF9E9B;font-size:13px;margin-top:12px;text-align:center;min-height:18px}
-
-  /* ---------- app ---------- */
-  header.app{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;
-    border-bottom:1px solid rgba(212,175,55,.3);background:var(--panel)}
+  header.app{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid rgba(212,175,55,.3);background:var(--panel)}
   header.app h1{font-size:19px;color:var(--oro-claro)}
   header.app .quien{font-size:12px;color:var(--oro);letter-spacing:.08em}
-  .salir{background:transparent;border:1px solid rgba(212,175,55,.45);color:var(--oro-claro);
-    padding:7px 14px;border-radius:8px;font-size:12px}
+  .salir{background:transparent;border:1px solid rgba(212,175,55,.45);color:var(--oro-claro);padding:7px 14px;border-radius:8px;font-size:12px}
   .tabs{display:flex;gap:2px;flex-wrap:wrap;padding:14px 22px 0}
-  .tab{padding:11px 18px;border-radius:10px 10px 0 0;background:transparent;border:1px solid transparent;
-    border-bottom:0;color:#B9B4A6;font-size:13.5px;letter-spacing:.04em}
+  .tab{padding:11px 18px;border-radius:10px 10px 0 0;background:transparent;border:1px solid transparent;border-bottom:0;color:#B9B4A6;font-size:13.5px}
   .tab.activo{background:var(--panel);border-color:rgba(212,175,55,.4);color:var(--oro-claro)}
   main{padding:0 22px 60px;background:var(--panel);min-height:70vh}
   .barra{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:22px 0 14px;flex-wrap:wrap}
   .barra h2{font-size:20px;color:var(--oro-claro)}
   .acciones{display:flex;gap:10px;flex-wrap:wrap}
-  .acciones button{padding:10px 16px;border-radius:9px;font-size:13px;border:0;font-weight:700;
-    background:linear-gradient(180deg,var(--oro-claro),var(--oro-oscuro));color:#241C05}
+  .acciones button{padding:10px 16px;border-radius:9px;font-size:13px;border:0;font-weight:700;background:linear-gradient(180deg,var(--oro-claro),var(--oro-oscuro));color:#241C05}
   .acciones button.sec{background:transparent;border:1px solid rgba(212,175,55,.45);color:var(--oro-claro);font-weight:400}
   table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th{text-align:left;padding:10px 12px;color:var(--oro);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
-    border-bottom:1px solid rgba(212,175,55,.3)}
+  th{text-align:left;padding:10px 12px;color:var(--oro);font-size:11px;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid rgba(212,175,55,.3)}
   td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
   tr:hover td{background:rgba(212,175,55,.05)}
-  .mini{padding:6px 10px;border-radius:7px;font-size:12px;border:1px solid rgba(212,175,55,.4);
-    background:transparent;color:var(--oro-claro)}
+  .mini{padding:6px 10px;border-radius:7px;font-size:12px;border:1px solid rgba(212,175,55,.4);background:transparent;color:var(--oro-claro);margin-right:4px}
   .mini.borrar{border-color:rgba(192,80,77,.6);color:#E3A19F}
   .vacio{padding:30px 10px;color:#8C8779;font-size:14px;text-align:center}
   .filtros{display:flex;gap:12px;margin:0 0 16px;flex-wrap:wrap}
   .filtros input{flex:1;min-width:200px}
-  .filtros select{max-width:230px}
-  .filtros input,.filtros select{background:#101012;border:1px solid rgba(212,175,55,.28);
-    border-radius:9px;padding:10px 12px;color:var(--crema);font-size:13.5px}
-  .miniatura{width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid rgba(212,175,55,.35)}
-  .sinfoto{width:44px;height:44px;border-radius:8px;border:1px dashed rgba(212,175,55,.28);
-    display:flex;align-items:center;justify-content:center;color:#6E6A5E;font-size:10px}
+  .filtros select{max-width:240px}
+  .filtros input,.filtros select{background:#101012;border:1px solid rgba(212,175,55,.28);border-radius:9px;padding:10px 12px;color:var(--crema);font-size:13.5px}
   .dinero{color:var(--oro-claro);font-weight:700;white-space:nowrap}
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
-  .modal .caja{background:var(--panel2);border:1px solid rgba(212,175,55,.45);border-radius:16px;
-    padding:26px;width:100%;max-width:520px;max-height:88vh;overflow:auto}
+  .modal .caja{background:var(--panel2);border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:26px;width:100%;max-width:640px;max-height:88vh;overflow:auto}
   .modal h3{color:var(--oro-claro);font-size:20px;margin-bottom:6px}
-  .fila{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .pie{display:flex;gap:10px;margin-top:24px}
   .pie .btn{margin-top:0}
   .pie .btn.sec{background:transparent;border:1px solid rgba(212,175,55,.45);color:var(--oro-claro);font-weight:400}
-  @media(max-width:620px){ .fila{grid-template-columns:1fr} main,header.app,.tabs{padding-left:12px;padding-right:12px} }
+  .items{border:1px solid rgba(212,175,55,.25);border-radius:10px;padding:12px;margin-top:8px}
+  .item{display:grid;grid-template-columns:1.6fr .9fr auto;gap:10px;margin-bottom:10px;align-items:end}
+  .quitar{background:transparent;border:1px solid rgba(192,80,77,.55);color:#E3A19F;border-radius:8px;padding:10px 12px;font-size:12px;width:100%}
+  .agregar{margin-top:4px;background:transparent;border:1px dashed rgba(212,175,55,.5);color:var(--oro-claro);width:100%;padding:10px;border-radius:9px;font-size:13px}
+  .etiqueta{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--oro);border:1px solid rgba(212,175,55,.35);border-radius:999px;padding:3px 9px}
+  @media(max-width:620px){.item{grid-template-columns:1fr}main,header.app,.tabs{padding-left:12px;padding-right:12px}}
 </style>
 </head>
 <body>
-
-<!-- ================= LOGIN ================= -->
 <section id="login">
   <form class="tarjeta" id="formLogin" autocomplete="off">
-    <div class="marca">ACCESORIOS</div>
-    <h1>Victoria</h1>
-    <label for="usuario">Usuario</label>
-    <input id="usuario" type="text" autocomplete="username" required>
-    <label for="clave">Clave</label>
-    <input id="clave" type="password" autocomplete="current-password" required>
+    <div class="marca">ACCESORIOS</div><h1>Victoria</h1>
+    <label for="usuario">Usuario</label><input id="usuario" type="text" autocomplete="username" required>
+    <label for="clave">Clave</label><input id="clave" type="password" autocomplete="current-password" required>
     <button class="btn" type="submit">Entrar</button>
     <div class="error" id="errorLogin"></div>
   </form>
 </section>
 
-<!-- ================= APP ================= -->
 <section id="app" class="oculto">
   <header class="app">
     <h1>Accesorios Victoria · Control</h1>
@@ -103,68 +78,45 @@
       <button class="salir" id="btnSalir">Salir</button>
     </div>
   </header>
-
   <div class="tabs">
     <button class="tab activo" data-tab="proveedores">Proveedores</button>
     <button class="tab" data-tab="productos">Productos</button>
     <button class="tab" data-tab="ventas">Ventas</button>
     <button class="tab" data-tab="gastos">Gastos</button>
   </div>
-
   <main>
-    <!-- -------- proveedores -------- -->
     <section id="vista-proveedores">
-      <div class="barra">
-        <h2>Proveedores</h2>
-        <div class="acciones"><button onclick="abrirProveedor()">+ Nuevo proveedor</button></div>
-      </div>
+      <div class="barra"><h2>Proveedores</h2><div class="acciones"><button onclick="abrirProveedor()">+ Nuevo proveedor</button></div></div>
       <div class="filtros">
         <input id="filtro-q-proveedores" placeholder="Buscar en proveedores…" oninput="setFiltro('proveedores','q',this.value)">
         <select id="filtro-campo-proveedores" onchange="setFiltro('proveedores','campo',this.value)"><option value="">Todas las ciudades</option></select>
       </div>
       <div id="tablaProveedores"></div>
     </section>
-
-    <!-- -------- productos -------- -->
     <section id="vista-productos" class="oculto">
-      <div class="barra">
-        <h2>Productos</h2>
-        <div class="acciones">
-          <button onclick="abrirProducto()">+ Nuevo producto</button>
-          <button class="sec" onclick="exportarCatalogo()">Exportar catálogo</button>
-        </div>
-      </div>
+      <div class="barra"><h2>Productos</h2><div class="acciones">
+        <button onclick="abrirProducto()">+ Nuevo producto</button>
+        <button class="sec" onclick="exportarCatalogo()">Exportar catálogo</button></div></div>
       <div class="filtros">
         <input id="filtro-q-productos" placeholder="Buscar en productos…" oninput="setFiltro('productos','q',this.value)">
-        <select id="filtro-campo-productos" onchange="setFiltro('productos','campo',this.value)"><option value="">Todos los proveedores</option></select>
+        <select id="filtro-campo-productos" onchange="setFiltro('productos','campo',this.value)"><option value="">Todas las categorías</option></select>
       </div>
       <div id="tablaProductos"></div>
     </section>
-
-    <!-- -------- ventas -------- -->
     <section id="vista-ventas" class="oculto">
-      <div class="barra">
-        <h2>Ventas</h2>
-        <div class="acciones">
-          <button onclick="abrirVenta()">+ Nueva venta</button>
-          <button class="sec" onclick="exportar()">Descargar respaldo</button>
-          <button class="sec" onclick="document.getElementById('archivoRespaldo').click()">Restaurar respaldo</button>
-          <input id="archivoRespaldo" type="file" accept="application/json" style="display:none" onchange="importar(this)">
-        </div>
-      </div>
+      <div class="barra"><h2>Ventas</h2><div class="acciones">
+        <button onclick="abrirVenta()">+ Nueva venta</button>
+        <button class="sec" onclick="exportar()">Descargar respaldo</button>
+        <button class="sec" onclick="document.getElementById('archivoRespaldo').click()">Restaurar respaldo</button>
+        <input id="archivoRespaldo" type="file" accept="application/json" style="display:none" onchange="importar(this)"></div></div>
       <div class="filtros">
         <input id="filtro-q-ventas" placeholder="Buscar en ventas…" oninput="setFiltro('ventas','q',this.value)">
         <select id="filtro-campo-ventas" onchange="setFiltro('ventas','campo',this.value)"><option value="">Todos los productos</option></select>
       </div>
       <div id="tablaVentas"></div>
     </section>
-
-    <!-- -------- gastos -------- -->
     <section id="vista-gastos" class="oculto">
-      <div class="barra">
-        <h2>Gastos</h2>
-        <div class="acciones"><button onclick="abrirGasto()">+ Nuevo gasto</button></div>
-      </div>
+      <div class="barra"><h2>Gastos</h2><div class="acciones"><button onclick="abrirGasto()">+ Nuevo gasto</button></div></div>
       <div class="filtros">
         <input id="filtro-q-gastos" placeholder="Buscar en gastos…" oninput="setFiltro('gastos','q',this.value)">
         <select id="filtro-campo-gastos" onchange="setFiltro('gastos','campo',this.value)"><option value="">Todas las categorías</option></select>
@@ -173,308 +125,285 @@
     </section>
   </main>
 </section>
-
 <div id="modales"></div>
-
 <script>
-/* ============ almacenamiento ============ */
-const CLAVE = 'victoria_control_v1';
-const USUARIO = 'AndresUribeDiaz';
-const CLAVE_OK = 'Andres1234';
+const CLAVE='victoria_control_v2', USUARIO='AndresUribeDiaz', CLAVE_OK='Andres1234';
+const CATEGORIAS=['Pijamas','Accesorios','Tecnología','Hogar','Personalizados'];
+let datos={proveedores:[],productos:[],ventas:[],gastos:[]};
+let filtros={proveedores:{q:'',campo:''},productos:{q:'',campo:''},ventas:{q:'',campo:''},gastos:{q:'',campo:''}};
 
-let datos = {proveedores: [], productos: [], ventas: [], gastos: []};
-let filtros = {proveedores:{q:'',campo:''}, productos:{q:'',campo:''}, ventas:{q:'',campo:''}, gastos:{q:'',campo:''}};
+function cargar(){const g=localStorage.getItem(CLAVE)||localStorage.getItem('victoria_control_v1');if(g){try{datos=Object.assign(datos,JSON.parse(g))}catch(e){}}}
+function guardar(){localStorage.setItem(CLAVE,JSON.stringify(datos))}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function dinero(n){return '$ '+Number(n||0).toLocaleString('es-CO')}
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function sesionActiva(){return sessionStorage.getItem('victoria_sesion')==='1'}
 
-function setFiltro(tipo, clave, valor){ filtros[tipo][clave] = valor; pintarTodo(); }
+document.getElementById('formLogin').addEventListener('submit',e=>{
+  e.preventDefault();
+  const u=document.getElementById('usuario').value.replace(/\s+/g,'').toLowerCase();
+  if(u===USUARIO.toLowerCase()&&document.getElementById('clave').value===CLAVE_OK){
+    sessionStorage.setItem('victoria_sesion','1');abrirApp();
+  }else{document.getElementById('errorLogin').textContent='Usuario o clave incorrectos.'}
+});
+document.getElementById('btnSalir').addEventListener('click',()=>{sessionStorage.removeItem('victoria_sesion');location.reload()});
+function abrirApp(){document.getElementById('login').classList.add('oculto');document.getElementById('app').classList.remove('oculto');cargar();pintarTodo()}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('activo'));t.classList.add('activo');
+  ['proveedores','productos','ventas','gastos'].forEach(n=>document.getElementById('vista-'+n).classList.toggle('oculto',n!==t.dataset.tab));
+}));
 
-function coincide(obj, tipo){
-  const f = filtros[tipo];
-  const texto = Object.values(obj).join(' ').toLowerCase();
-  if (f.q && !texto.includes(f.q.toLowerCase())) return false;
-  if (f.campo){
-    const campo = {proveedores:'ciudad', productos:'proveedor', ventas:'producto', gastos:'categoria'}[tipo];
-    if (String(obj[campo]||'') !== f.campo) return false;
+function setFiltro(t,c,v){filtros[t][c]=v;pintarTodo()}
+function coincide(o,t){
+  const f=filtros[t];
+  if(f.q&&!JSON.stringify(o).toLowerCase().includes(f.q.toLowerCase()))return false;
+  if(f.campo){
+    if(t==='ventas'){return (o.items||[]).some(i=>i.producto===f.campo)||o.productosTexto===f.campo}
+    const campo={proveedores:'ciudad',productos:'categoria',gastos:'categoria'}[t];
+    if(String(o[campo]||'')!==f.campo)return false;
   }
   return true;
 }
-
-function llenarFiltro(tipo, campoDato, etiquetaVacia, sufijoId){
-  const sel = document.getElementById('filtro-campo-' + sufijoId);
-  if (!sel) return;
-  const valores = [...new Set(datos[tipo].map(x => x[campoDato]).filter(Boolean))].sort();
-  const actual = filtros[tipo].campo;
-  sel.innerHTML = `<option value="">${etiquetaVacia}</option>` +
-    valores.map(v => `<option value="${esc(v)}" ${v===actual?'selected':''}>${esc(v)}</option>`).join('');
+function llenarFiltro(t,campoDato,vacio){
+  const sel=document.getElementById('filtro-campo-'+t);if(!sel)return;
+  let vals;
+  if(t==='ventas'){vals=[...new Set(datos.ventas.flatMap(v=>(v.items||[]).map(i=>i.producto)).filter(Boolean))]}
+  else{vals=[...new Set(datos[t].map(x=>x[campoDato]).filter(Boolean))]}
+  vals.sort();
+  const act=filtros[t].campo;
+  sel.innerHTML=`<option value="">${vacio}</option>`+vals.map(v=>`<option value="${esc(v)}" ${v===act?'selected':''}>${esc(v)}</option>`).join('');
 }
-
-function cargar(){
-  const g = localStorage.getItem(CLAVE);
-  if (g){ try { datos = Object.assign(datos, JSON.parse(g)); } catch(e){} }
-}
-function guardar(){ localStorage.setItem(CLAVE, JSON.stringify(datos)); }
-function id(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
-function dinero(n){ return '$ ' + Number(n || 0).toLocaleString('es-CO'); }
-function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-
-/* ============ sesión ============ */
-function entrar(usuario, clave){
-  const u = usuario.replace(/\s+/g,'').toLowerCase();
-  if (u === USUARIO.toLowerCase() && clave === CLAVE_OK){
-    sessionStorage.setItem('victoria_sesion', '1');
-    return true;
-  }
-  return false;
-}
-function sesionActiva(){ return sessionStorage.getItem('victoria_sesion') === '1'; }
-
-document.getElementById('formLogin').addEventListener('submit', e => {
-  e.preventDefault();
-  const u = document.getElementById('usuario').value;
-  const c = document.getElementById('clave').value;
-  if (entrar(u, c)) abrirApp();
-  else document.getElementById('errorLogin').textContent = 'Usuario o clave incorrectos.';
-});
-document.getElementById('btnSalir').addEventListener('click', () => {
-  sessionStorage.removeItem('victoria_sesion');
-  location.reload();
-});
-
-function abrirApp(){
-  document.getElementById('login').classList.add('oculto');
-  document.getElementById('app').classList.remove('oculto');
-  cargar();
-  pintarTodo();
-}
-
-/* ============ pestañas ============ */
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.remove('activo'));
-  t.classList.add('activo');
-  ['proveedores','productos','ventas','gastos'].forEach(n => {
-    document.getElementById('vista-' + n).classList.toggle('oculto', n !== t.dataset.tab);
-  });
-}));
-
-/* ============ modales ============ */
-function modal(titulo, campos, alGuardar){
-  const caja = document.createElement('div');
-  caja.className = 'modal';
-  caja.innerHTML = `<div class="caja">
-      <h3>${esc(titulo)}</h3>
-      <form id="formaModal">${campos}
-        <div class="pie">
-          <button type="submit" class="btn">Guardar</button>
-          <button type="button" class="btn sec" id="cancelar">Cancelar</button>
-        </div>
-      </form>
-    </div>`;
+function modal(titulo,html,alGuardar,ancho){
+  const caja=document.createElement('div');caja.className='modal';
+  caja.innerHTML=`<div class="caja" ${ancho?'style="max-width:'+ancho+'"':''}><h3>${esc(titulo)}</h3>
+    <form id="formaModal">${html}<div class="pie">
+      <button type="submit" class="btn">Guardar</button>
+      <button type="button" class="btn sec" id="cancelar">Cancelar</button></div></form></div>`;
   document.getElementById('modales').appendChild(caja);
-  const cerrar = () => caja.remove();
-  caja.querySelector('#cancelar').onclick = cerrar;
-  caja.addEventListener('click', e => { if (e.target === caja) cerrar(); });
-  caja.querySelector('#formaModal').addEventListener('submit', e => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    const obj = {};
-    f.forEach((v, k) => obj[k] = v);
-    alGuardar(obj);
-    guardar(); pintarTodo(); cerrar();
-  });
-  const primero = caja.querySelector('input,select');
-  if (primero) primero.focus();
+  caja.querySelector('#cancelar').onclick=()=>caja.remove();
+  caja.addEventListener('click',e=>{if(e.target===caja)caja.remove()});
+  caja.querySelector('#formaModal').addEventListener('submit',e=>{e.preventDefault();alGuardar(caja)});
+  const p=caja.querySelector('input,select');if(p)p.focus();
+  return caja;
 }
+function campo(l,n,v,t='text',x=''){return `<label>${l}</label><input name="${n}" type="${t}" value="${esc(v||'')}" ${x}>`}
+function opcionesCategoria(sel){return `<option value="">— elija categoría —</option>`+CATEGORIAS.map(c=>`<option ${c===sel?'selected':''}>${c}</option>`).join('')}
+function tabla(cab,filas,vacio){
+  if(!filas.length)return `<div class="vacio">${vacio}</div>`;
+  return `<table><thead><tr>${cab.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${filas.join('')}</tbody></table>`;
+}
+function botones(t,o){return `<td style="white-space:nowrap">
+  <button class="mini" onclick='editar("${t}","${o.id}")'>Editar</button>
+  <button class="mini borrar" onclick='borrar("${t}","${o.id}")'>Borrar</button></td>`}
 
-function campo(label, nombre, valor, tipo = 'text', extra = ''){
-  return `<label>${label}</label><input name="${nombre}" type="${tipo}" value="${esc(valor||'')}" ${extra}>`;
-}
-function opcionesProductos(sel){
-  const lista = datos.productos.map(p => `<option value="${esc(p.nombre)}" ${p.nombre===sel?'selected':''}>${esc(p.nombre)}</option>`).join('');
-  return `<option value="">— elija un producto —</option>${lista}`;
-}
-
-/* ============ proveedores ============ */
 function abrirProveedor(p){
-  modal(p ? 'Editar proveedor' : 'Nuevo proveedor',
-    campo('Nombre o empresa','nombre', p&&p.nombre, 'text', 'required') +
-    campo('Contacto','contacto', p&&p.contacto) +
-    campo('Teléfono','telefono', p&&p.telefono) +
-    campo('Correo','correo', p&&p.correo, 'email') +
-    campo('Ciudad','ciudad', p&&p.ciudad) +
-    campo('Notas','notas', p&&p.notas),
-    o => {
-      if (p) Object.assign(p, o);
-      else datos.proveedores.push(Object.assign({id: id()}, o));
-    });
+  const caja=modal(p?'Editar proveedor':'Nuevo proveedor',
+    campo('Nombre o empresa','nombre',p&&p.nombre,'text','required')+
+    campo('Contacto','contacto',p&&p.contacto)+campo('Teléfono','telefono',p&&p.telefono)+
+    campo('Correo','correo',p&&p.correo,'email')+campo('Ciudad','ciudad',p&&p.ciudad)+campo('Notas','notas',p&&p.notas),
+    ca=>{const o=Object.fromEntries(new FormData(ca.querySelector('#formaModal')));
+      if(p)Object.assign(p,o);else datos.proveedores.push(Object.assign({id:id()},o));
+      guardar();pintarTodo();ca.remove()});
 }
-
-/* ============ productos ============ */
 function abrirProducto(p){
-  modal(p ? 'Editar producto' : 'Nuevo producto',
-    campo('Nombre del producto','nombre', p&&p.nombre, 'text', 'required') +
-    campo('Precio de venta','precio', p&&p.precio, 'number', 'min="0" step="100"') +
-    campo('Costo','costo', p&&p.costo, 'number', 'min="0" step="100"') +
-    campo('Enlace de la imagen en Instagram','imagen', p&&p.imagen, 'url', 'placeholder="https://www.instagram.com/p/..."') +
-    `<label>Proveedor</label><select name="proveedor">
-       <option value="">— sin proveedor —</option>
-       ${datos.proveedores.map(x => `<option ${p&&p.proveedor===x.nombre?'selected':''}>${esc(x.nombre)}</option>`).join('')}
-     </select>` +
-    campo('Notas','notas', p&&p.notas),
-    o => {
-      if (p) Object.assign(p, o);
-      else datos.productos.push(Object.assign({id: id()}, o));
-    });
+  const caja=modal(p?'Editar producto':'Nuevo producto',
+    campo('Nombre del producto','nombre',p&&p.nombre,'text','required')+
+    `<label>Categoría</label><select name="categoria" required>${opcionesCategoria(p&&p.categoria)}</select>`+
+    campo('Precio de venta','precio',p&&p.precio,'number','min="0" step="100"')+
+    campo('Costo','costo',p&&p.costo,'number','min="0" step="100"')+
+    `<label>Proveedor</label><select name="proveedor"><option value="">— sin proveedor —</option>
+      ${datos.proveedores.map(x=>`<option ${p&&p.proveedor===x.nombre?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select>`+
+    campo('Enlace de la imagen en Instagram','imagen',p&&p.imagen,'url','placeholder="https://www.instagram.com/p/..."')+
+    campo('Notas','notas',p&&p.notas),
+    ca=>{const o=Object.fromEntries(new FormData(ca.querySelector('#formaModal')));
+      if(p)Object.assign(p,o);else datos.productos.push(Object.assign({id:id()},o));
+      guardar();pintarTodo();ca.remove()});
 }
-
-/* ============ ventas ============ */
+function filaIrem(prod,valor){return `<div class="item">
+  <div><select name="producto"><option value="">— producto —</option>
+    ${datos.productos.map(p=>`<option ${prod===p.nombre?'selected':''} value="${esc(p.nombre)}">${esc(p.nombre)}</option>`).join('')}</select></div>
+  <div><input name="valor" type="number" min="0" step="100" placeholder="valor" value="${esc(valor||'')}"></div>
+  <div><button type="button" class="quitar" onclick="this.closest('.item').remove()">Quitar</button></div></div>`}
+function conectarItem(sel){
+  sel.addEventListener('change',()=>{
+    const prod=datos.productos.find(p=>p.nombre===sel.value);
+    const inp=sel.closest('.item').querySelector('[name=valor]');
+    if(prod&&!inp.value)inp.value=prod.precio||'';
+  });
+}
+function agregarItem(){
+  const lista=document.getElementById('listaItems');
+  lista.insertAdjacentHTML('beforeend',filaIrem());
+  conectarItem(lista.lastElementChild.querySelector('select[name=producto]'));
+}
 function abrirVenta(v){
-  const hoy = new Date().toISOString().slice(0,10);
-  modal(v ? 'Editar venta' : 'Nueva venta',
-    campo('Nombre del cliente','cliente', v&&v.cliente, 'text', 'required') +
-    campo('Teléfono','telefono', v&&v.telefono) +
-    campo('Correo','correo', v&&v.correo, 'email') +
-    `<label>Producto</label><select name="producto" required>${opcionesProductos(v&&v.producto)}</select>` +
-    campo('Valor','valor', v&&v.valor, 'number', 'min="0" step="100" required') +
-    campo('Fecha','fecha', v?v.fecha:hoy, 'date') +
-    campo('Observaciones','notas', v&&v.notas),
-    o => {
-      if (v) Object.assign(v, o);
-      else datos.ventas.push(Object.assign({id: id()}, o));
-    });
+  const hoy=new Date().toISOString().slice(0,10);
+  const items=(v&&v.items&&v.items.length)?v.items:[{}];
+  const caja=modal(v?'Editar venta':'Nueva venta',
+    campo('Nombre del cliente','cliente',v&&v.cliente,'text','required')+
+    campo('Teléfono','telefono',v&&v.telefono)+
+    campo('Correo del cliente','correo',v&&v.correo,'email','required')+
+    campo('Fecha','fecha',v?v.fecha:hoy,'date')+
+    `<label>Productos de esta venta</label>
+     <div class="items" id="listaItems">${items.map(it=>filaIrem(it.producto,it.valor)).join('')}</div>
+     <button type="button" class="agregar" onclick="agregarItem()">+ Agregar otro producto</button>`+
+    campo('Observaciones','notas',v&&v.notas),
+    ca=>{
+      const lista=[...ca.querySelectorAll('#listaItems .item')]
+        .map(f=>({producto:f.querySelector('[name=producto]').value,valor:f.querySelector('[name=valor]').value}))
+        .filter(x=>x.producto);
+      if(!lista.length){alert('Agregue al menos un producto.');return}
+      const o=Object.fromEntries(new FormData(ca.querySelector('#formaModal')));
+      delete o.producto;delete o.valor;
+      o.items=lista;
+      o.total=String(lista.reduce((s,x)=>s+Number(x.valor||0),0));
+      o.productosTexto=lista.map(x=>x.producto).join(', ');
+      if(v)Object.assign(v,o);else datos.ventas.push(Object.assign({id:id()},o));
+      guardar();pintarTodo();ca.remove();
+    },'760px');
+  caja.querySelectorAll('#listaItems select[name=producto]').forEach(conectarItem);
 }
-
-/* ============ gastos ============ */
 function abrirGasto(g){
-  const hoy = new Date().toISOString().slice(0,10);
-  modal(g ? 'Editar gasto' : 'Nuevo gasto',
-    campo('Concepto','concepto', g&&g.concepto, 'text', 'required') +
-    campo('Valor','valor', g&&g.valor, 'number', 'min="0" step="100" required') +
-    campo('Fecha','fecha', g?g.fecha:hoy, 'date') +
+  const hoy=new Date().toISOString().slice(0,10);
+  const caja=modal(g?'Editar gasto':'Nuevo gasto',
+    campo('Concepto','concepto',g&&g.concepto,'text','required')+
+    campo('Valor','valor',g&&g.valor,'number','min="0" step="100" required')+
+    campo('Fecha','fecha',g?g.fecha:hoy,'date')+
     `<label>Categoría</label><select name="categoria">
-       ${['Compra de mercancía','Empaque','Envío','Publicidad','Transporte','Otro']
-         .map(c => `<option ${g&&g.categoria===c?'selected':''}>${c}</option>`).join('')}
-     </select>` +
-    campo('Notas','notas', g&&g.notas),
-    o => {
-      if (g) Object.assign(g, o);
-      else datos.gastos.push(Object.assign({id: id()}, o));
-    });
+      ${['Compra de mercancía','Empaque','Envío','Publicidad','Transporte','Otro'].map(c=>`<option ${g&&g.categoria===c?'selected':''}>${c}</option>`).join('')}
+    </select>`+campo('Notas','notas',g&&g.notas),
+    ca=>{const o=Object.fromEntries(new FormData(ca.querySelector('#formaModal')));
+      if(g)Object.assign(g,o);else datos.gastos.push(Object.assign({id:id()},o));
+      guardar();pintarTodo();ca.remove()});
 }
+function reciboHTML(v){
+  const filas=(v.items||[]).map(it=>{
+    const prod=datos.productos.find(p=>p.nombre===it.producto);
+    return `<tr><td>${esc(it.producto)}</td><td>${esc(prod?prod.categoria:'')}</td>
+      <td style="text-align:right">${dinero(it.valor)}</td></tr>`;
+  }).join('');
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Recibo · Accesorios Victoria</title>
+  <style>body{font-family:Georgia,serif;background:#fff;color:#161616;margin:0;padding:38px}
+  .caja{max-width:520px;margin:0 auto;border:1px solid #C9A227;border-radius:14px;padding:26px}
+  h1{font-size:20px;letter-spacing:.22em;color:#9C7C2E;margin:0 0 4px;text-align:center}
+  .sub{text-align:center;font-size:11px;letter-spacing:.3em;color:#B08D57;margin-bottom:22px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  th{text-align:left;border-bottom:1px solid #C9A227;color:#9C7C2E;font-size:11px;text-transform:uppercase;letter-spacing:.1em;padding:6px 4px}
+  td{padding:7px 4px;border-bottom:1px solid #EEE}
+  .tot{display:flex;justify-content:space-between;margin-top:16px;font-size:16px;color:#9C7C2E}
+  .datos{font-size:13px;line-height:1.7;margin-bottom:14px}
+  .pie{margin-top:26px;text-align:center;font-size:12px;color:#9C7C2E;font-style:italic}
+  @media print{body{padding:0}.caja{border:0}}</style></head><body><div class="caja">
+  <h1>ACCESORIOS VICTORIA</h1><div class="sub">RECIBO DE COMPRA</div>
+  <div class="datos"><b>Cliente:</b> ${esc(v.cliente)}<br><b>Teléfono:</b> ${esc(v.telefono||'—')}<br>
+  <b>Correo:</b> ${esc(v.correo||'—')}<br><b>Fecha:</b> ${esc(v.fecha)}</div>
+  <table><thead><tr><th>Producto</th><th>Categoría</th><th style="text-align:right">Valor</th></tr></thead>
+  <tbody>${filas}</tbody></table>
+  <div class="tot"><span>Total</span><b>${dinero(v.total)}</b></div>
+  <div class="pie">Gracias por preferirnos</div></div></body></html>`;
+}
+function verRecibo(idVenta){
+  const v=datos.ventas.find(x=>x.id===idVenta);if(!v)return;
+  const w=window.open('','_blank');w.document.write(reciboHTML(v));w.document.close();
+}
+function enviarRecibo(idVenta){
+  const v=datos.ventas.find(x=>x.id===idVenta);if(!v)return;
+  if(!v.correo){alert('Esta venta no tiene correo del cliente. Edítela y agréguelo.');return}
+  const detalle=(v.items||[]).map(it=>'• '+it.producto+' — '+dinero(it.valor)).join('\n');
+  const cuerpo=`Hola ${v.cliente},
 
-/* ============ tablas ============ */
-function tabla(cabeceras, filas, vacio){
-  if (!filas.length) return `<div class="vacio">${vacio}</div>`;
-  return `<table><thead><tr>${cabeceras.map(c => `<th>${c}</th>`).join('')}</tr></thead>
-    <tbody>${filas.join('')}</tbody></table>`;
-}
-function botones(tipo, obj){
-  return `<td style="white-space:nowrap">
-     <button class="mini" onclick='editar("${tipo}","${obj.id}")'>Editar</button>
-     <button class="mini borrar" onclick='borrar("${tipo}","${obj.id}")'>Borrar</button></td>`;
-}
-function editar(tipo, idBuscado){
-  const lista = datos[tipo];
-  const obj = lista.find(x => x.id === idBuscado);
-  if (!obj) return;
-  if (tipo === 'proveedores') abrirProveedor(obj);
-  if (tipo === 'productos') abrirProducto(obj);
-  if (tipo === 'ventas') abrirVenta(obj);
-  if (tipo === 'gastos') abrirGasto(obj);
-}
-function borrar(tipo, idBuscado){
-  if (!confirm('¿Borrar este registro?')) return;
-  datos[tipo] = datos[tipo].filter(x => x.id !== idBuscado);
-  guardar(); pintarTodo();
-}
+Gracias por su compra en Accesorios Victoria. Este es el detalle:
 
+${detalle}
+
+Total: ${dinero(v.total)}
+Fecha: ${v.fecha}
+
+Cualquier cosa, responda a este correo o escríbanos al 314 224 0339.
+
+Gracias por preferirnos.`;
+  window.location.href='mailto:'+encodeURIComponent(v.correo)+
+    '?subject='+encodeURIComponent('Recibo de compra · Accesorios Victoria')+
+    '&body='+encodeURIComponent(cuerpo);
+}
 function pintarTodo(){
-  document.getElementById('quien').textContent = 'Andrés Uribe Díaz';
+  document.getElementById('quien').textContent='Andrés Uribe Díaz';
+  llenarFiltro('proveedores','ciudad','Todas las ciudades');
+  llenarFiltro('productos','categoria','Todas las categorías');
+  llenarFiltro('ventas','productosTexto','Todos los productos');
+  llenarFiltro('gastos','categoria','Todas las categorías');
 
-  llenarFiltro('proveedores','ciudad','Todas las ciudades','proveedores');
-  llenarFiltro('productos','proveedor','Todos los proveedores','productos');
-  llenarFiltro('ventas','producto','Todos los productos','ventas');
-  llenarFiltro('gastos','categoria','Todas las categorías','gastos');
-
-  document.getElementById('tablaProveedores').innerHTML = tabla(
+  document.getElementById('tablaProveedores').innerHTML=tabla(
     ['Proveedor','Contacto','Teléfono','Correo','Ciudad',''],
-    datos.proveedores.filter(p => coincide(p,'proveedores')).map(p => `<tr>
+    datos.proveedores.filter(p=>coincide(p,'proveedores')).map(p=>`<tr>
       <td>${esc(p.nombre)}</td><td>${esc(p.contacto)}</td><td>${esc(p.telefono)}</td>
-      <td>${esc(p.correo)}</td><td>${esc(p.ciudad)}</td>${botones('proveedores', p)}</tr>`),
-    'Todavía no hay proveedores. Cree el primero con el botón de arriba.');
+      <td>${esc(p.correo)}</td><td>${esc(p.ciudad)}</td>${botones('proveedores',p)}</tr>`),
+    'Todavía no hay proveedores.');
 
-  document.getElementById('tablaProductos').innerHTML = tabla(
-    ['Producto','Proveedor','Costo','Precio','Margen','Enlace',''],
-    datos.productos.filter(p => coincide(p,'productos')).map(p => {
-      const m = (Number(p.precio||0) - Number(p.costo||0));
-      const enlace = p.imagen
-        ? `<a href="${esc(p.imagen)}" target="_blank" rel="noopener" style="color:var(--oro-claro)">Ver publicación</a>`
-        : '<span style="color:#6E6A5E">—</span>';
-      return `<tr><td>${esc(p.nombre)}</td><td>${esc(p.proveedor)}</td>
-        <td>${dinero(p.costo)}</td><td class="dinero">${dinero(p.precio)}</td>
-        <td>${dinero(m)}</td><td>${enlace}</td>${botones('productos', p)}</tr>`;
-    }),
-    'Todavía no hay productos. Agregue el primero para poder venderlos.');
+  document.getElementById('tablaProductos').innerHTML=tabla(
+    ['Producto','Categoría','Proveedor','Costo','Precio','Margen','Enlace',''],
+    datos.productos.filter(p=>coincide(p,'productos')).map(p=>{
+      const m=Number(p.precio||0)-Number(p.costo||0);
+      const enlace=p.imagen?`<a href="${esc(p.imagen)}" target="_blank" rel="noopener" style="color:var(--oro-claro)">Ver publicación</a>`:'<span style="color:#6E6A5E">—</span>';
+      return `<tr><td>${esc(p.nombre)}</td>
+        <td>${p.categoria?`<span class="etiqueta">${esc(p.categoria)}</span>`:''}</td>
+        <td>${esc(p.proveedor)}</td><td>${dinero(p.costo)}</td><td class="dinero">${dinero(p.precio)}</td>
+        <td>${dinero(m)}</td><td>${enlace}</td>${botones('productos',p)}</tr>`;
+    }),'Todavía no hay productos.');
 
-  const totalVentas = datos.ventas.reduce((s, v) => s + Number(v.valor || 0), 0);
-  document.getElementById('tablaVentas').innerHTML =
-    (datos.ventas.length ? `<div class="barra" style="padding-top:0"><span class="dinero">Total vendido: ${dinero(totalVentas)}</span></div>` : '') +
-    tabla(['Fecha','Cliente','Teléfono','Correo','Producto','Valor',''],
-      datos.ventas.filter(v => coincide(v,'ventas')).slice().reverse().map(v => `<tr>
-        <td>${esc(v.fecha)}</td><td>${esc(v.cliente)}</td><td>${esc(v.telefono)}</td>
-        <td>${esc(v.correo)}</td><td>${esc(v.producto)}</td>
-        <td class="dinero">${dinero(v.valor)}</td>${botones('ventas', v)}</tr>`),
+  const tv=datos.ventas.reduce((s,v)=>s+Number(v.total||0),0);
+  document.getElementById('tablaVentas').innerHTML=
+    (datos.ventas.length?`<div class="barra" style="padding-top:0"><span class="dinero">Total vendido: ${dinero(tv)}</span></div>`:'')+
+    tabla(['Fecha','Cliente','Productos','Total',''],
+      datos.ventas.filter(v=>coincide(v,'ventas')).slice().reverse().map(v=>`<tr>
+        <td>${esc(v.fecha)}</td>
+        <td>${esc(v.cliente)}<br><span style="color:#8C8779;font-size:12px">${esc(v.correo||'')}</span></td>
+        <td>${(v.items||[]).map(i=>esc(i.producto)+' · '+dinero(i.valor)).join('<br>')}</td>
+        <td class="dinero">${dinero(v.total)}</td>
+        <td style="white-space:nowrap">
+          <button class="mini" onclick='verRecibo("${v.id}")'>Ver recibo</button>
+          <button class="mini" onclick='enviarRecibo("${v.id}")'>Enviar recibo</button>
+          <button class="mini" onclick='editar("ventas","${v.id}")'>Editar</button>
+          <button class="mini borrar" onclick='borrar("ventas","${v.id}")'>Borrar</button></td></tr>`),
       'Todavía no hay ventas registradas.');
 
-  const totalGastos = datos.gastos.reduce((s, g) => s + Number(g.valor || 0), 0);
-  document.getElementById('tablaGastos').innerHTML =
-    (datos.gastos.length ? `<div class="barra" style="padding-top:0"><span class="dinero">Total gastado: ${dinero(totalGastos)}</span></div>` : '') +
+  const tg=datos.gastos.reduce((s,g)=>s+Number(g.valor||0),0);
+  document.getElementById('tablaGastos').innerHTML=
+    (datos.gastos.length?`<div class="barra" style="padding-top:0"><span class="dinero">Total gastado: ${dinero(tg)}</span></div>`:'')+
     tabla(['Fecha','Concepto','Categoría','Valor',''],
-      datos.gastos.filter(g => coincide(g,'gastos')).slice().reverse().map(g => `<tr>
+      datos.gastos.filter(g=>coincide(g,'gastos')).slice().reverse().map(g=>`<tr>
         <td>${esc(g.fecha)}</td><td>${esc(g.concepto)}</td><td>${esc(g.categoria)}</td>
-        <td class="dinero">${dinero(g.valor)}</td>${botones('gastos', g)}</tr>`),
+        <td class="dinero">${dinero(g.valor)}</td>${botones('gastos',g)}</tr>`),
       'Todavía no hay gastos registrados.');
 }
-
-/* ============ respaldo ============ */
+function editar(t,idB){const o=datos[t].find(x=>x.id===idB);if(!o)return;
+  if(t==='proveedores')abrirProveedor(o);if(t==='productos')abrirProducto(o);
+  if(t==='ventas')abrirVenta(o);if(t==='gastos')abrirGasto(o)}
+function borrar(t,idB){if(!confirm('¿Borrar este registro?'))return;
+  datos[t]=datos[t].filter(x=>x.id!==idB);guardar();pintarTodo()}
 function exportar(){
-  const blob = new Blob([JSON.stringify(datos, null, 2)], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'respaldo-victoria-' + new Date().toISOString().slice(0,10) + '.json';
-  a.click();
+  const blob=new Blob([JSON.stringify(datos,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='respaldo-victoria-'+new Date().toISOString().slice(0,10)+'.json';a.click();
 }
-
+function exportarCatalogo(){
+  const lista=datos.productos.map(p=>({nombre:p.nombre||'',categoria:p.categoria||'',precio:p.precio||'',imagen:p.imagen||'',proveedor:p.proveedor||''}));
+  const blob=new Blob([JSON.stringify(lista,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='catalogo_victoria_productos.json';a.click();
+}
 function importar(input){
-  const f = input.files && input.files[0];
-  if (!f) return;
-  const lector = new FileReader();
-  lector.onload = () => {
-    try{
-      const d = JSON.parse(lector.result);
-      if (!confirm('Esto reemplaza los datos actuales por los del respaldo. ¿Continuar?')) return;
-      datos = {proveedores: d.proveedores||[], productos: d.productos||[], ventas: d.ventas||[], gastos: d.gastos||[]};
-      guardar(); pintarTodo();
-      alert('Respaldo restaurado.');
-    }catch(e){ alert('El archivo no es un respaldo válido.'); }
-  };
+  const f=input.files&&input.files[0];if(!f)return;
+  const lector=new FileReader();
+  lector.onload=()=>{try{
+    const d=JSON.parse(lector.result);
+    if(!confirm('Esto reemplaza los datos actuales. ¿Continuar?'))return;
+    datos={proveedores:d.proveedores||[],productos:d.productos||[],ventas:d.ventas||[],gastos:d.gastos||[]};
+    guardar();pintarTodo();alert('Respaldo restaurado.');
+  }catch(e){alert('El archivo no es un respaldo válido.')}};
   lector.readAsText(f);
 }
-
-function exportarCatalogo(){
-  const lista = datos.productos.map(p => ({
-    nombre: p.nombre || '',
-    precio: p.precio || '',
-    imagen: p.imagen || '',
-    proveedor: p.proveedor || ''
-  }));
-  const blob = new Blob([JSON.stringify(lista, null, 2)], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'catalogo_victoria_productos.json';
-  a.click();
-}
-
-/* ============ arranque ============ */
-if (sesionActiva()) abrirApp();
+if(sesionActiva())abrirApp();
 </script>
 </body>
 </html>
