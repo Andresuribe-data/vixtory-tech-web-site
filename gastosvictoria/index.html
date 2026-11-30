@@ -58,6 +58,14 @@
     background:transparent;color:var(--oro-claro)}
   .mini.borrar{border-color:rgba(192,80,77,.6);color:#E3A19F}
   .vacio{padding:30px 10px;color:#8C8779;font-size:14px;text-align:center}
+  .filtros{display:flex;gap:12px;margin:0 0 16px;flex-wrap:wrap}
+  .filtros input{flex:1;min-width:200px}
+  .filtros select{max-width:230px}
+  .filtros input,.filtros select{background:#101012;border:1px solid rgba(212,175,55,.28);
+    border-radius:9px;padding:10px 12px;color:var(--crema);font-size:13.5px}
+  .miniatura{width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid rgba(212,175,55,.35)}
+  .sinfoto{width:44px;height:44px;border-radius:8px;border:1px dashed rgba(212,175,55,.28);
+    display:flex;align-items:center;justify-content:center;color:#6E6A5E;font-size:10px}
   .dinero{color:var(--oro-claro);font-weight:700;white-space:nowrap}
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
   .modal .caja{background:var(--panel2);border:1px solid rgba(212,175,55,.45);border-radius:16px;
@@ -110,6 +118,10 @@
         <h2>Proveedores</h2>
         <div class="acciones"><button onclick="abrirProveedor()">+ Nuevo proveedor</button></div>
       </div>
+      <div class="filtros">
+        <input id="filtro-q-proveedores" placeholder="Buscar en proveedores…" oninput="setFiltro('proveedores','q',this.value)">
+        <select id="filtro-campo-proveedores" onchange="setFiltro('proveedores','campo',this.value)"><option value="">Todas las ciudades</option></select>
+      </div>
       <div id="tablaProveedores"></div>
     </section>
 
@@ -118,6 +130,10 @@
       <div class="barra">
         <h2>Productos</h2>
         <div class="acciones"><button onclick="abrirProducto()">+ Nuevo producto</button></div>
+      </div>
+      <div class="filtros">
+        <input id="filtro-q-productos" placeholder="Buscar en productos…" oninput="setFiltro('productos','q',this.value)">
+        <select id="filtro-campo-productos" onchange="setFiltro('productos','campo',this.value)"><option value="">Todos los proveedores</option></select>
       </div>
       <div id="tablaProductos"></div>
     </section>
@@ -133,6 +149,10 @@
           <input id="archivoRespaldo" type="file" accept="application/json" style="display:none" onchange="importar(this)">
         </div>
       </div>
+      <div class="filtros">
+        <input id="filtro-q-ventas" placeholder="Buscar en ventas…" oninput="setFiltro('ventas','q',this.value)">
+        <select id="filtro-campo-ventas" onchange="setFiltro('ventas','campo',this.value)"><option value="">Todos los productos</option></select>
+      </div>
       <div id="tablaVentas"></div>
     </section>
 
@@ -141,6 +161,10 @@
       <div class="barra">
         <h2>Gastos</h2>
         <div class="acciones"><button onclick="abrirGasto()">+ Nuevo gasto</button></div>
+      </div>
+      <div class="filtros">
+        <input id="filtro-q-gastos" placeholder="Buscar en gastos…" oninput="setFiltro('gastos','q',this.value)">
+        <select id="filtro-campo-gastos" onchange="setFiltro('gastos','campo',this.value)"><option value="">Todas las categorías</option></select>
       </div>
       <div id="tablaGastos"></div>
     </section>
@@ -156,6 +180,29 @@ const USUARIO = 'AndresUribeDiaz';
 const CLAVE_OK = 'Andres1234';
 
 let datos = {proveedores: [], productos: [], ventas: [], gastos: []};
+let filtros = {proveedores:{q:'',campo:''}, productos:{q:'',campo:''}, ventas:{q:'',campo:''}, gastos:{q:'',campo:''}};
+
+function setFiltro(tipo, clave, valor){ filtros[tipo][clave] = valor; pintarTodo(); }
+
+function coincide(obj, tipo){
+  const f = filtros[tipo];
+  const texto = Object.values(obj).join(' ').toLowerCase();
+  if (f.q && !texto.includes(f.q.toLowerCase())) return false;
+  if (f.campo){
+    const campo = {proveedores:'ciudad', productos:'proveedor', ventas:'producto', gastos:'categoria'}[tipo];
+    if (String(obj[campo]||'') !== f.campo) return false;
+  }
+  return true;
+}
+
+function llenarFiltro(tipo, campoDato, etiquetaVacia, sufijoId){
+  const sel = document.getElementById('filtro-campo-' + sufijoId);
+  if (!sel) return;
+  const valores = [...new Set(datos[tipo].map(x => x[campoDato]).filter(Boolean))].sort();
+  const actual = filtros[tipo].campo;
+  sel.innerHTML = `<option value="">${etiquetaVacia}</option>` +
+    valores.map(v => `<option value="${esc(v)}" ${v===actual?'selected':''}>${esc(v)}</option>`).join('');
+}
 
 function cargar(){
   const g = localStorage.getItem(CLAVE);
@@ -263,6 +310,7 @@ function abrirProducto(p){
     campo('Nombre del producto','nombre', p&&p.nombre, 'text', 'required') +
     campo('Precio de venta','precio', p&&p.precio, 'number', 'min="0" step="100"') +
     campo('Costo','costo', p&&p.costo, 'number', 'min="0" step="100"') +
+    campo('Enlace de la imagen en Instagram','imagen', p&&p.imagen, 'url', 'placeholder="https://www.instagram.com/p/..."') +
     `<label>Proveedor</label><select name="proveedor">
        <option value="">— sin proveedor —</option>
        ${datos.proveedores.map(x => `<option ${p&&p.proveedor===x.nombre?'selected':''}>${esc(x.nombre)}</option>`).join('')}
@@ -338,18 +386,26 @@ function borrar(tipo, idBuscado){
 function pintarTodo(){
   document.getElementById('quien').textContent = 'Andrés Uribe Díaz';
 
+  llenarFiltro('proveedores','ciudad','Todas las ciudades','proveedores');
+  llenarFiltro('productos','proveedor','Todos los proveedores','productos');
+  llenarFiltro('ventas','producto','Todos los productos','ventas');
+  llenarFiltro('gastos','categoria','Todas las categorías','gastos');
+
   document.getElementById('tablaProveedores').innerHTML = tabla(
     ['Proveedor','Contacto','Teléfono','Correo','Ciudad',''],
-    datos.proveedores.map(p => `<tr>
+    datos.proveedores.filter(p => coincide(p,'proveedores')).map(p => `<tr>
       <td>${esc(p.nombre)}</td><td>${esc(p.contacto)}</td><td>${esc(p.telefono)}</td>
       <td>${esc(p.correo)}</td><td>${esc(p.ciudad)}</td>${botones('proveedores', p)}</tr>`),
     'Todavía no hay proveedores. Cree el primero con el botón de arriba.');
 
   document.getElementById('tablaProductos').innerHTML = tabla(
-    ['Producto','Proveedor','Costo','Precio','Margen',''],
-    datos.productos.map(p => {
+    ['','Producto','Proveedor','Costo','Precio','Margen',''],
+    datos.productos.filter(p => coincide(p,'productos')).map(p => {
       const m = (Number(p.precio||0) - Number(p.costo||0));
-      return `<tr><td>${esc(p.nombre)}</td><td>${esc(p.proveedor)}</td>
+      const foto = p.imagen
+        ? `<a href="${esc(p.imagen)}" target="_blank" rel="noopener"><img class="miniatura" src="${esc(p.imagen)}" alt="" onerror="this.outerHTML='<div class=\'sinfoto\'>sin foto</div>'"></a>`
+        : '<div class="sinfoto">sin foto</div>';
+      return `<tr><td>${foto}</td><td>${esc(p.nombre)}</td><td>${esc(p.proveedor)}</td>
         <td>${dinero(p.costo)}</td><td class="dinero">${dinero(p.precio)}</td>
         <td>${dinero(m)}</td>${botones('productos', p)}</tr>`;
     }),
@@ -359,7 +415,7 @@ function pintarTodo(){
   document.getElementById('tablaVentas').innerHTML =
     (datos.ventas.length ? `<div class="barra" style="padding-top:0"><span class="dinero">Total vendido: ${dinero(totalVentas)}</span></div>` : '') +
     tabla(['Fecha','Cliente','Teléfono','Correo','Producto','Valor',''],
-      datos.ventas.slice().reverse().map(v => `<tr>
+      datos.ventas.filter(v => coincide(v,'ventas')).slice().reverse().map(v => `<tr>
         <td>${esc(v.fecha)}</td><td>${esc(v.cliente)}</td><td>${esc(v.telefono)}</td>
         <td>${esc(v.correo)}</td><td>${esc(v.producto)}</td>
         <td class="dinero">${dinero(v.valor)}</td>${botones('ventas', v)}</tr>`),
@@ -369,7 +425,7 @@ function pintarTodo(){
   document.getElementById('tablaGastos').innerHTML =
     (datos.gastos.length ? `<div class="barra" style="padding-top:0"><span class="dinero">Total gastado: ${dinero(totalGastos)}</span></div>` : '') +
     tabla(['Fecha','Concepto','Categoría','Valor',''],
-      datos.gastos.slice().reverse().map(g => `<tr>
+      datos.gastos.filter(g => coincide(g,'gastos')).slice().reverse().map(g => `<tr>
         <td>${esc(g.fecha)}</td><td>${esc(g.concepto)}</td><td>${esc(g.categoria)}</td>
         <td class="dinero">${dinero(g.valor)}</td>${botones('gastos', g)}</tr>`),
       'Todavía no hay gastos registrados.');
