@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accesorios Victoria · Control</title>
+<style>
+  :root{
+    --negro:#0B0B0C; --panel:#141416; --panel2:#1B1B1E; --oro:#D4AF37; --oro-claro:#F2D999;
+    --oro-oscuro:#9C7C2E; --crema:#F5F2EA; --rojo:#C0504D; --verde:#4E9A51;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--negro);color:var(--crema);font-family:"Helvetica Neue",Arial,sans-serif}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;margin:0}
+  .oculto{display:none !important}
+
+  /* ---------- login ---------- */
+  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:radial-gradient(800px 500px at 50% -10%, rgba(212,175,55,.18), transparent 60%), var(--negro)}
+  .tarjeta{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid rgba(212,175,55,.45);
+    border-radius:16px;padding:34px 30px;width:100%;max-width:380px;box-shadow:0 30px 60px -30px #000}
+  .marca{text-align:center;color:var(--oro);letter-spacing:.28em;font-size:11px;margin-bottom:6px}
+  .tarjeta h1{text-align:center;color:var(--oro-claro);font-size:26px;margin-bottom:24px}
+  label{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--oro);margin:14px 0 6px}
+  input,select,textarea{width:100%;padding:11px 12px;border-radius:9px;background:#0F0F11;color:var(--crema);
+    border:1px solid rgba(212,175,55,.35);font-size:14px;font-family:inherit}
+  input:focus,select:focus{outline:none;border-color:var(--oro)}
+  button{cursor:pointer;font-family:inherit}
+  .btn{width:100%;margin-top:22px;padding:12px;border-radius:10px;border:0;font-size:14px;letter-spacing:.06em;
+    background:linear-gradient(180deg,var(--oro-claro),var(--oro-oscuro));color:#241C05;font-weight:700}
+  .btn:hover{filter:brightness(1.08)}
+  .error{color:#FF9E9B;font-size:13px;margin-top:12px;text-align:center;min-height:18px}
+
+  /* ---------- app ---------- */
+  header.app{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;
+    border-bottom:1px solid rgba(212,175,55,.3);background:var(--panel)}
+  header.app h1{font-size:19px;color:var(--oro-claro)}
+  header.app .quien{font-size:12px;color:var(--oro);letter-spacing:.08em}
+  .salir{background:transparent;border:1px solid rgba(212,175,55,.45);color:var(--oro-claro);
+    padding:7px 14px;border-radius:8px;font-size:12px}
+  .tabs{display:flex;gap:2px;flex-wrap:wrap;padding:14px 22px 0}
+  .tab{padding:11px 18px;border-radius:10px 10px 0 0;background:transparent;border:1px solid transparent;
+    border-bottom:0;color:#B9B4A6;font-size:13.5px;letter-spacing:.04em}
+  .tab.activo{background:var(--panel);border-color:rgba(212,175,55,.4);color:var(--oro-claro)}
+  main{padding:0 22px 60px;background:var(--panel);min-height:70vh}
+  .barra{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:22px 0 14px;flex-wrap:wrap}
+  .barra h2{font-size:20px;color:var(--oro-claro)}
+  .acciones{display:flex;gap:10px;flex-wrap:wrap}
+  .acciones button{padding:10px 16px;border-radius:9px;font-size:13px;border:0;font-weight:700;
+    background:linear-gradient(180deg,var(--oro-claro),var(--oro-oscuro));color:#241C05}
+  .acciones button.sec{background:transparent;border:1px solid rgba(212,175,55,.45);color:var(--oro-claro);font-weight:400}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;padding:10px 12px;color:var(--oro);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    border-bottom:1px solid rgba(212,175,55,.3)}
+  td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+  tr:hover td{background:rgba(212,175,55,.05)}
+  .mini{padding:6px 10px;border-radius:7px;font-size:12px;border:1px solid rgba(212,175,55,.4);
+    background:transparent;color:var(--oro-claro)}
+  .mini.borrar{border-color:rgba(192,80,77,.6);color:#E3A19F}
+  .vacio{padding:30px 10px;color:#8C8779;font-size:14px;text-align:center}
+  .dinero{color:var(--oro-claro);font-weight:700;white-space:nowrap}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .modal .caja{background:var(--panel2);border:1px solid rgba(212,175,55,.45);border-radius:16px;
+    padding:26px;width:100%;max-width:520px;max-height:88vh;overflow:auto}
+  .modal h3{color:var(--oro-claro);font-size:20px;margin-bottom:6px}
+  .fila{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .pie{display:flex;gap:10px;margin-top:24px}
+  .pie .btn{margin-top:0}
+  .pie .btn.sec{background:transparent;border:1px solid rgba(212,175,55,.45);color:var(--oro-claro);font-weight:400}
+  @media(max-width:620px){ .fila{grid-template-columns:1fr} main,header.app,.tabs{padding-left:12px;padding-right:12px} }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="login">
+  <form class="tarjeta" id="formLogin" autocomplete="off">
+    <div class="marca">ACCESORIOS</div>
+    <h1>Victoria</h1>
+    <label for="usuario">Usuario</label>
+    <input id="usuario" type="text" autocomplete="username" required>
+    <label for="clave">Clave</label>
+    <input id="clave" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit">Entrar</button>
+    <div class="error" id="errorLogin"></div>
+  </form>
+</section>
+
+<!-- ================= APP ================= -->
+<section id="app" class="oculto">
+  <header class="app">
+    <h1>Accesorios Victoria · Control</h1>
+    <div style="display:flex;align-items:center;gap:14px">
+      <span class="quien" id="quien"></span>
+      <button class="salir" id="btnSalir">Salir</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab activo" data-tab="proveedores">Proveedores</button>
+    <button class="tab" data-tab="productos">Productos</button>
+    <button class="tab" data-tab="ventas">Ventas</button>
+    <button class="tab" data-tab="gastos">Gastos</button>
+  </div>
+
+  <main>
+    <!-- -------- proveedores -------- -->
+    <section id="vista-proveedores">
+      <div class="barra">
+        <h2>Proveedores</h2>
+        <div class="acciones"><button onclick="abrirProveedor()">+ Nuevo proveedor</button></div>
+      </div>
+      <div id="tablaProveedores"></div>
+    </section>
+
+    <!-- -------- productos -------- -->
+    <section id="vista-productos" class="oculto">
+      <div class="barra">
+        <h2>Productos</h2>
+        <div class="acciones"><button onclick="abrirProducto()">+ Nuevo producto</button></div>
+      </div>
+      <div id="tablaProductos"></div>
+    </section>
+
+    <!-- -------- ventas -------- -->
+    <section id="vista-ventas" class="oculto">
+      <div class="barra">
+        <h2>Ventas</h2>
+        <div class="acciones">
+          <button onclick="abrirVenta()">+ Nueva venta</button>
+          <button class="sec" onclick="exportar()">Descargar respaldo</button>
+          <button class="sec" onclick="document.getElementById('archivoRespaldo').click()">Restaurar respaldo</button>
+          <input id="archivoRespaldo" type="file" accept="application/json" style="display:none" onchange="importar(this)">
+        </div>
+      </div>
+      <div id="tablaVentas"></div>
+    </section>
+
+    <!-- -------- gastos -------- -->
+    <section id="vista-gastos" class="oculto">
+      <div class="barra">
+        <h2>Gastos</h2>
+        <div class="acciones"><button onclick="abrirGasto()">+ Nuevo gasto</button></div>
+      </div>
+      <div id="tablaGastos"></div>
+    </section>
+  </main>
+</section>
+
+<div id="modales"></div>
+
+<script>
+/* ============ almacenamiento ============ */
+const CLAVE = 'victoria_control_v1';
+const USUARIO = 'AndresUribeDiaz';
+const CLAVE_OK = 'Andres1234';
+
+let datos = {proveedores: [], productos: [], ventas: [], gastos: []};
+
+function cargar(){
+  const g = localStorage.getItem(CLAVE);
+  if (g){ try { datos = Object.assign(datos, JSON.parse(g)); } catch(e){} }
+}
+function guardar(){ localStorage.setItem(CLAVE, JSON.stringify(datos)); }
+function id(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function dinero(n){ return '$ ' + Number(n || 0).toLocaleString('es-CO'); }
+function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ============ sesión ============ */
+function entrar(usuario, clave){
+  const u = usuario.replace(/\s+/g,'').toLowerCase();
+  if (u === USUARIO.toLowerCase() && clave === CLAVE_OK){
+    sessionStorage.setItem('victoria_sesion', '1');
+    return true;
+  }
+  return false;
+}
+function sesionActiva(){ return sessionStorage.getItem('victoria_sesion') === '1'; }
+
+document.getElementById('formLogin').addEventListener('submit', e => {
+  e.preventDefault();
+  const u = document.getElementById('usuario').value;
+  const c = document.getElementById('clave').value;
+  if (entrar(u, c)) abrirApp();
+  else document.getElementById('errorLogin').textContent = 'Usuario o clave incorrectos.';
+});
+document.getElementById('btnSalir').addEventListener('click', () => {
+  sessionStorage.removeItem('victoria_sesion');
+  location.reload();
+});
+
+function abrirApp(){
+  document.getElementById('login').classList.add('oculto');
+  document.getElementById('app').classList.remove('oculto');
+  cargar();
+  pintarTodo();
+}
+
+/* ============ pestañas ============ */
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('activo'));
+  t.classList.add('activo');
+  ['proveedores','productos','ventas','gastos'].forEach(n => {
+    document.getElementById('vista-' + n).classList.toggle('oculto', n !== t.dataset.tab);
+  });
+}));
+
+/* ============ modales ============ */
+function modal(titulo, campos, alGuardar){
+  const caja = document.createElement('div');
+  caja.className = 'modal';
+  caja.innerHTML = `<div class="caja">
+      <h3>${esc(titulo)}</h3>
+      <form id="formaModal">${campos}
+        <div class="pie">
+          <button type="submit" class="btn">Guardar</button>
+          <button type="button" class="btn sec" id="cancelar">Cancelar</button>
+        </div>
+      </form>
+    </div>`;
+  document.getElementById('modales').appendChild(caja);
+  const cerrar = () => caja.remove();
+  caja.querySelector('#cancelar').onclick = cerrar;
+  caja.addEventListener('click', e => { if (e.target === caja) cerrar(); });
+  caja.querySelector('#formaModal').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const obj = {};
+    f.forEach((v, k) => obj[k] = v);
+    alGuardar(obj);
+    guardar(); pintarTodo(); cerrar();
+  });
+  const primero = caja.querySelector('input,select');
+  if (primero) primero.focus();
+}
+
+function campo(label, nombre, valor, tipo = 'text', extra = ''){
+  return `<label>${label}</label><input name="${nombre}" type="${tipo}" value="${esc(valor||'')}" ${extra}>`;
+}
+function opcionesProductos(sel){
+  const lista = datos.productos.map(p => `<option value="${esc(p.nombre)}" ${p.nombre===sel?'selected':''}>${esc(p.nombre)}</option>`).join('');
+  return `<option value="">— elija un producto —</option>${lista}`;
+}
+
+/* ============ proveedores ============ */
+function abrirProveedor(p){
+  modal(p ? 'Editar proveedor' : 'Nuevo proveedor',
+    campo('Nombre o empresa','nombre', p&&p.nombre, 'text', 'required') +
+    campo('Contacto','contacto', p&&p.contacto) +
+    campo('Teléfono','telefono', p&&p.telefono) +
+    campo('Correo','correo', p&&p.correo, 'email') +
+    campo('Ciudad','ciudad', p&&p.ciudad) +
+    campo('Notas','notas', p&&p.notas),
+    o => {
+      if (p) Object.assign(p, o);
+      else datos.proveedores.push(Object.assign({id: id()}, o));
+    });
+}
+
+/* ============ productos ============ */
+function abrirProducto(p){
+  modal(p ? 'Editar producto' : 'Nuevo producto',
+    campo('Nombre del producto','nombre', p&&p.nombre, 'text', 'required') +
+    campo('Precio de venta','precio', p&&p.precio, 'number', 'min="0" step="100"') +
+    campo('Costo','costo', p&&p.costo, 'number', 'min="0" step="100"') +
+    `<label>Proveedor</label><select name="proveedor">
+       <option value="">— sin proveedor —</option>
+       ${datos.proveedores.map(x => `<option ${p&&p.proveedor===x.nombre?'selected':''}>${esc(x.nombre)}</option>`).join('')}
+     </select>` +
+    campo('Notas','notas', p&&p.notas),
+    o => {
+      if (p) Object.assign(p, o);
+      else datos.productos.push(Object.assign({id: id()}, o));
+    });
+}
+
+/* ============ ventas ============ */
+function abrirVenta(v){
+  const hoy = new Date().toISOString().slice(0,10);
+  modal(v ? 'Editar venta' : 'Nueva venta',
+    campo('Nombre del cliente','cliente', v&&v.cliente, 'text', 'required') +
+    campo('Teléfono','telefono', v&&v.telefono) +
+    campo('Correo','correo', v&&v.correo, 'email') +
+    `<label>Producto</label><select name="producto" required>${opcionesProductos(v&&v.producto)}</select>` +
+    campo('Valor','valor', v&&v.valor, 'number', 'min="0" step="100" required') +
+    campo('Fecha','fecha', v?v.fecha:hoy, 'date') +
+    campo('Observaciones','notas', v&&v.notas),
+    o => {
+      if (v) Object.assign(v, o);
+      else datos.ventas.push(Object.assign({id: id()}, o));
+    });
+}
+
+/* ============ gastos ============ */
+function abrirGasto(g){
+  const hoy = new Date().toISOString().slice(0,10);
+  modal(g ? 'Editar gasto' : 'Nuevo gasto',
+    campo('Concepto','concepto', g&&g.concepto, 'text', 'required') +
+    campo('Valor','valor', g&&g.valor, 'number', 'min="0" step="100" required') +
+    campo('Fecha','fecha', g?g.fecha:hoy, 'date') +
+    `<label>Categoría</label><select name="categoria">
+       ${['Compra de mercancía','Empaque','Envío','Publicidad','Transporte','Otro']
+         .map(c => `<option ${g&&g.categoria===c?'selected':''}>${c}</option>`).join('')}
+     </select>` +
+    campo('Notas','notas', g&&g.notas),
+    o => {
+      if (g) Object.assign(g, o);
+      else datos.gastos.push(Object.assign({id: id()}, o));
+    });
+}
+
+/* ============ tablas ============ */
+function tabla(cabeceras, filas, vacio){
+  if (!filas.length) return `<div class="vacio">${vacio}</div>`;
+  return `<table><thead><tr>${cabeceras.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+    <tbody>${filas.join('')}</tbody></table>`;
+}
+function botones(tipo, obj){
+  return `<td style="white-space:nowrap">
+     <button class="mini" onclick='editar("${tipo}","${obj.id}")'>Editar</button>
+     <button class="mini borrar" onclick='borrar("${tipo}","${obj.id}")'>Borrar</button></td>`;
+}
+function editar(tipo, idBuscado){
+  const lista = datos[tipo];
+  const obj = lista.find(x => x.id === idBuscado);
+  if (!obj) return;
+  if (tipo === 'proveedores') abrirProveedor(obj);
+  if (tipo === 'productos') abrirProducto(obj);
+  if (tipo === 'ventas') abrirVenta(obj);
+  if (tipo === 'gastos') abrirGasto(obj);
+}
+function borrar(tipo, idBuscado){
+  if (!confirm('¿Borrar este registro?')) return;
+  datos[tipo] = datos[tipo].filter(x => x.id !== idBuscado);
+  guardar(); pintarTodo();
+}
+
+function pintarTodo(){
+  document.getElementById('quien').textContent = 'Andrés Uribe Díaz';
+
+  document.getElementById('tablaProveedores').innerHTML = tabla(
+    ['Proveedor','Contacto','Teléfono','Correo','Ciudad',''],
+    datos.proveedores.map(p => `<tr>
+      <td>${esc(p.nombre)}</td><td>${esc(p.contacto)}</td><td>${esc(p.telefono)}</td>
+      <td>${esc(p.correo)}</td><td>${esc(p.ciudad)}</td>${botones('proveedores', p)}</tr>`),
+    'Todavía no hay proveedores. Cree el primero con el botón de arriba.');
+
+  document.getElementById('tablaProductos').innerHTML = tabla(
+    ['Producto','Proveedor','Costo','Precio','Margen',''],
+    datos.productos.map(p => {
+      const m = (Number(p.precio||0) - Number(p.costo||0));
+      return `<tr><td>${esc(p.nombre)}</td><td>${esc(p.proveedor)}</td>
+        <td>${dinero(p.costo)}</td><td class="dinero">${dinero(p.precio)}</td>
+        <td>${dinero(m)}</td>${botones('productos', p)}</tr>`;
+    }),
+    'Todavía no hay productos. Agregue el primero para poder venderlos.');
+
+  const totalVentas = datos.ventas.reduce((s, v) => s + Number(v.valor || 0), 0);
+  document.getElementById('tablaVentas').innerHTML =
+    (datos.ventas.length ? `<div class="barra" style="padding-top:0"><span class="dinero">Total vendido: ${dinero(totalVentas)}</span></div>` : '') +
+    tabla(['Fecha','Cliente','Teléfono','Correo','Producto','Valor',''],
+      datos.ventas.slice().reverse().map(v => `<tr>
+        <td>${esc(v.fecha)}</td><td>${esc(v.cliente)}</td><td>${esc(v.telefono)}</td>
+        <td>${esc(v.correo)}</td><td>${esc(v.producto)}</td>
+        <td class="dinero">${dinero(v.valor)}</td>${botones('ventas', v)}</tr>`),
+      'Todavía no hay ventas registradas.');
+
+  const totalGastos = datos.gastos.reduce((s, g) => s + Number(g.valor || 0), 0);
+  document.getElementById('tablaGastos').innerHTML =
+    (datos.gastos.length ? `<div class="barra" style="padding-top:0"><span class="dinero">Total gastado: ${dinero(totalGastos)}</span></div>` : '') +
+    tabla(['Fecha','Concepto','Categoría','Valor',''],
+      datos.gastos.slice().reverse().map(g => `<tr>
+        <td>${esc(g.fecha)}</td><td>${esc(g.concepto)}</td><td>${esc(g.categoria)}</td>
+        <td class="dinero">${dinero(g.valor)}</td>${botones('gastos', g)}</tr>`),
+      'Todavía no hay gastos registrados.');
+}
+
+/* ============ respaldo ============ */
+function exportar(){
+  const blob = new Blob([JSON.stringify(datos, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'respaldo-victoria-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+}
+
+function importar(input){
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const lector = new FileReader();
+  lector.onload = () => {
+    try{
+      const d = JSON.parse(lector.result);
+      if (!confirm('Esto reemplaza los datos actuales por los del respaldo. ¿Continuar?')) return;
+      datos = {proveedores: d.proveedores||[], productos: d.productos||[], ventas: d.ventas||[], gastos: d.gastos||[]};
+      guardar(); pintarTodo();
+      alert('Respaldo restaurado.');
+    }catch(e){ alert('El archivo no es un respaldo válido.'); }
+  };
+  lector.readAsText(f);
+}
+
+/* ============ arranque ============ */
+if (sesionActiva()) abrirApp();
+</script>
+</body>
+</html>
