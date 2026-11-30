@@ -89,7 +89,7 @@
       <div class="barra"><h2>Proveedores</h2><div class="acciones"><button onclick="abrirProveedor()">+ Nuevo proveedor</button></div></div>
       <div class="filtros">
         <input id="filtro-q-proveedores" placeholder="Buscar en proveedores…" oninput="setFiltro('proveedores','q',this.value)">
-        <select id="filtro-campo-proveedores" onchange="setFiltro('proveedores','campo',this.value)"><option value="">Todas las ciudades</option></select>
+        <select id="filtro-campo-proveedores" onchange="setFiltro('proveedores','campo',this.value)"><option value="">Todas las categorías</option></select>
       </div>
       <div id="tablaProveedores"></div>
     </section>
@@ -159,7 +159,7 @@ function coincide(o,t){
   if(f.q&&!JSON.stringify(o).toLowerCase().includes(f.q.toLowerCase()))return false;
   if(f.campo){
     if(t==='ventas'){return (o.items||[]).some(i=>i.producto===f.campo)||o.productosTexto===f.campo}
-    const campo={proveedores:'ciudad',productos:'categoria',gastos:'categoria'}[t];
+    const campo={proveedores:'categoria',productos:'categoria',gastos:'categoria'}[t];
     if(String(o[campo]||'')!==f.campo)return false;
   }
   return true;
@@ -200,7 +200,9 @@ function abrirProveedor(p){
   const caja=modal(p?'Editar proveedor':'Nuevo proveedor',
     campo('Nombre o empresa','nombre',p&&p.nombre,'text','required')+
     campo('Contacto','contacto',p&&p.contacto)+campo('Teléfono','telefono',p&&p.telefono)+
-    campo('Correo','correo',p&&p.correo,'email')+campo('Ciudad','ciudad',p&&p.ciudad)+campo('Notas','notas',p&&p.notas),
+    campo('Correo','correo',p&&p.correo,'email')+campo('Ciudad','ciudad',p&&p.ciudad)+
+    `<label>Categoría de lo que provee</label><select name="categoria">${opcionesCategoria(p&&p.categoria)}</select>`+
+    campo('Notas','notas',p&&p.notas),
     ca=>{const o=Object.fromEntries(new FormData(ca.querySelector('#formaModal')));
       if(p)Object.assign(p,o);else datos.proveedores.push(Object.assign({id:id()},o));
       guardar();pintarTodo();ca.remove()});
@@ -329,15 +331,17 @@ Gracias por preferirnos.`;
 }
 function pintarTodo(){
   document.getElementById('quien').textContent='Andrés Uribe Díaz';
-  llenarFiltro('proveedores','ciudad','Todas las ciudades');
+  llenarFiltro('proveedores','categoria','Todas las categorías');
   llenarFiltro('productos','categoria','Todas las categorías');
   llenarFiltro('ventas','productosTexto','Todos los productos');
   llenarFiltro('gastos','categoria','Todas las categorías');
 
   document.getElementById('tablaProveedores').innerHTML=tabla(
-    ['Proveedor','Contacto','Teléfono','Correo','Ciudad',''],
+    ['Proveedor','Categoría','Contacto','Teléfono','Correo','Ciudad',''],
     datos.proveedores.filter(p=>coincide(p,'proveedores')).map(p=>`<tr>
-      <td>${esc(p.nombre)}</td><td>${esc(p.contacto)}</td><td>${esc(p.telefono)}</td>
+      <td>${esc(p.nombre)}</td>
+      <td>${p.categoria?`<span class="etiqueta">${esc(p.categoria)}</span>`:''}</td>
+      <td>${esc(p.contacto)}</td><td>${esc(p.telefono)}</td>
       <td>${esc(p.correo)}</td><td>${esc(p.ciudad)}</td>${botones('proveedores',p)}</tr>`),
     'Todavía no hay proveedores.');
 
