@@ -80,7 +80,7 @@
   </header>
   <div class="tabs">
     <button class="tab activo" data-tab="proveedores">Proveedores</button>
-    <button class="tab" data-tab="productos">Productos</button>
+    <button class="tab" data-tab="productos">Inventario</button>
     <button class="tab" data-tab="ventas">Ventas</button>
     <button class="tab" data-tab="gastos">Gastos</button>
   </div>
@@ -94,11 +94,11 @@
       <div id="tablaProveedores"></div>
     </section>
     <section id="vista-productos" class="oculto">
-      <div class="barra"><h2>Productos</h2><div class="acciones">
+      <div class="barra"><h2>Inventario</h2><div class="acciones">
         <button onclick="abrirProducto()">+ Nuevo producto</button>
         <button class="sec" onclick="exportarCatalogo()">Exportar catálogo</button></div></div>
       <div class="filtros">
-        <input id="filtro-q-productos" placeholder="Buscar en productos…" oninput="setFiltro('productos','q',this.value)">
+        <input id="filtro-q-productos" placeholder="Buscar en el inventario…" oninput="setFiltro('productos','q',this.value)">
         <select id="filtro-campo-productos" onchange="setFiltro('productos','campo',this.value)"><option value="">Todas las categorías</option></select>
       </div>
       <div id="tablaProductos"></div>
@@ -213,6 +213,7 @@ function abrirProducto(p){
     campo('Costo','costo',p&&p.costo,'number','min="0" step="100"')+
     `<label>Proveedor</label><select name="proveedor"><option value="">— sin proveedor —</option>
       ${datos.proveedores.map(x=>`<option ${p&&p.proveedor===x.nombre?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select>`+
+    campo('Cantidad en inventario','cantidad',p?p.cantidad:'0','number','min="0" step="1"')+
     campo('Enlace de la imagen en Instagram','imagen',p&&p.imagen,'url','placeholder="https://www.instagram.com/p/..."')+
     campo('Notas','notas',p&&p.notas),
     ca=>{const o=Object.fromEntries(new FormData(ca.querySelector('#formaModal')));
@@ -341,12 +342,16 @@ function pintarTodo(){
     'Todavía no hay proveedores.');
 
   document.getElementById('tablaProductos').innerHTML=tabla(
-    ['Producto','Categoría','Proveedor','Costo','Precio','Margen','Enlace',''],
+    ['Producto','Categoría','Cantidad','Proveedor','Costo','Precio','Margen','Enlace',''],
     datos.productos.filter(p=>coincide(p,'productos')).map(p=>{
       const m=Number(p.precio||0)-Number(p.costo||0);
       const enlace=p.imagen?`<a href="${esc(p.imagen)}" target="_blank" rel="noopener" style="color:var(--oro-claro)">Ver publicación</a>`:'<span style="color:#6E6A5E">—</span>';
+      const cant = Number(p.cantidad || 0);
+      const color = cant <= 0 ? '#E3A19F' : (cant <= 2 ? '#E5C07B' : 'var(--oro-claro)');
       return `<tr><td>${esc(p.nombre)}</td>
         <td>${p.categoria?`<span class="etiqueta">${esc(p.categoria)}</span>`:''}</td>
+        <td><input type="number" min="0" step="1" value="${cant}" onchange="setCantidad('${p.id}', this.value)"
+             style="width:78px;padding:6px 8px;text-align:center;color:${color};border-color:rgba(212,175,55,.35)"></td>
         <td>${esc(p.proveedor)}</td><td>${dinero(p.costo)}</td><td class="dinero">${dinero(p.precio)}</td>
         <td>${dinero(m)}</td><td>${enlace}</td>${botones('productos',p)}</tr>`;
     }),'Todavía no hay productos.');
@@ -376,6 +381,12 @@ function pintarTodo(){
         <td class="dinero">${dinero(g.valor)}</td>${botones('gastos',g)}</tr>`),
       'Todavía no hay gastos registrados.');
 }
+function setCantidad(idProd, valor){
+  const p = datos.productos.find(x => x.id === idProd);
+  if (!p) return;
+  p.cantidad = String(Math.max(0, Number(valor || 0)));
+  guardar(); pintarTodo();
+}
 function editar(t,idB){const o=datos[t].find(x=>x.id===idB);if(!o)return;
   if(t==='proveedores')abrirProveedor(o);if(t==='productos')abrirProducto(o);
   if(t==='ventas')abrirVenta(o);if(t==='gastos')abrirGasto(o)}
@@ -387,7 +398,7 @@ function exportar(){
   a.download='respaldo-victoria-'+new Date().toISOString().slice(0,10)+'.json';a.click();
 }
 function exportarCatalogo(){
-  const lista=datos.productos.map(p=>({nombre:p.nombre||'',categoria:p.categoria||'',precio:p.precio||'',imagen:p.imagen||'',proveedor:p.proveedor||''}));
+  const lista=datos.productos.map(p=>({nombre:p.nombre||'',categoria:p.categoria||'',cantidad:p.cantidad||'0',precio:p.precio||'',imagen:p.imagen||'',proveedor:p.proveedor||''}));
   const blob=new Blob([JSON.stringify(lista,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='catalogo_victoria_productos.json';a.click();
