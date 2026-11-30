@@ -129,7 +129,10 @@
     <section id="vista-productos" class="oculto">
       <div class="barra">
         <h2>Productos</h2>
-        <div class="acciones"><button onclick="abrirProducto()">+ Nuevo producto</button></div>
+        <div class="acciones">
+          <button onclick="abrirProducto()">+ Nuevo producto</button>
+          <button class="sec" onclick="exportarCatalogo()">Exportar catálogo</button>
+        </div>
       </div>
       <div class="filtros">
         <input id="filtro-q-productos" placeholder="Buscar en productos…" oninput="setFiltro('productos','q',this.value)">
@@ -399,15 +402,15 @@ function pintarTodo(){
     'Todavía no hay proveedores. Cree el primero con el botón de arriba.');
 
   document.getElementById('tablaProductos').innerHTML = tabla(
-    ['','Producto','Proveedor','Costo','Precio','Margen',''],
+    ['Producto','Proveedor','Costo','Precio','Margen','Enlace',''],
     datos.productos.filter(p => coincide(p,'productos')).map(p => {
       const m = (Number(p.precio||0) - Number(p.costo||0));
-      const foto = p.imagen
-        ? `<a href="${esc(p.imagen)}" target="_blank" rel="noopener"><img class="miniatura" src="${esc(p.imagen)}" alt="" onerror="this.outerHTML='<div class=\'sinfoto\'>sin foto</div>'"></a>`
-        : '<div class="sinfoto">sin foto</div>';
-      return `<tr><td>${foto}</td><td>${esc(p.nombre)}</td><td>${esc(p.proveedor)}</td>
+      const enlace = p.imagen
+        ? `<a href="${esc(p.imagen)}" target="_blank" rel="noopener" style="color:var(--oro-claro)">Ver publicación</a>`
+        : '<span style="color:#6E6A5E">—</span>';
+      return `<tr><td>${esc(p.nombre)}</td><td>${esc(p.proveedor)}</td>
         <td>${dinero(p.costo)}</td><td class="dinero">${dinero(p.precio)}</td>
-        <td>${dinero(m)}</td>${botones('productos', p)}</tr>`;
+        <td>${dinero(m)}</td><td>${enlace}</td>${botones('productos', p)}</tr>`;
     }),
     'Todavía no hay productos. Agregue el primero para poder venderlos.');
 
@@ -454,6 +457,20 @@ function importar(input){
     }catch(e){ alert('El archivo no es un respaldo válido.'); }
   };
   lector.readAsText(f);
+}
+
+function exportarCatalogo(){
+  const lista = datos.productos.map(p => ({
+    nombre: p.nombre || '',
+    precio: p.precio || '',
+    imagen: p.imagen || '',
+    proveedor: p.proveedor || ''
+  }));
+  const blob = new Blob([JSON.stringify(lista, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'catalogo_victoria_productos.json';
+  a.click();
 }
 
 /* ============ arranque ============ */
