@@ -285,7 +285,7 @@ function reciboHTML(v){
     return `<tr><td>${esc(it.producto)}</td><td>${esc(prod?prod.categoria:'')}</td>
       <td style="text-align:right">${dinero(it.valor)}</td></tr>`;
   }).join('');
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Recibo · Accesorios Victoria</title>
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Comprobante de venta · Accesorios Victoria</title>
   <style>body{font-family:Georgia,serif;background:#fff;color:#161616;margin:0;padding:38px}
   .caja{max-width:520px;margin:0 auto;border:1px solid #C9A227;border-radius:14px;padding:26px}
   h1{font-size:20px;letter-spacing:.22em;color:#9C7C2E;margin:0 0 4px;text-align:center}
@@ -297,7 +297,7 @@ function reciboHTML(v){
   .datos{font-size:13px;line-height:1.7;margin-bottom:14px}
   .pie{margin-top:26px;text-align:center;font-size:12px;color:#9C7C2E;font-style:italic}
   @media print{body{padding:0}.caja{border:0}}</style></head><body><div class="caja">
-  <h1>ACCESORIOS VICTORIA</h1><div class="sub">RECIBO DE COMPRA</div>
+  <h1>ACCESORIOS VICTORIA</h1><div class="sub">COMPROBANTE DE VENTA</div>
   <div class="datos"><b>Cliente:</b> ${esc(v.cliente)}<br><b>Teléfono:</b> ${esc(v.telefono||'—')}<br>
   <b>Correo:</b> ${esc(v.correo||'—')}<br><b>Fecha:</b> ${esc(v.fecha)}</div>
   <table><thead><tr><th>Producto</th><th>Categoría</th><th style="text-align:right">Valor</th></tr></thead>
@@ -315,7 +315,7 @@ function enviarRecibo(idVenta){
   const detalle=(v.items||[]).map(it=>'• '+it.producto+' — '+dinero(it.valor)).join('\n');
   const cuerpo=`Hola ${v.cliente},
 
-Gracias por su compra en Accesorios Victoria. Este es el detalle:
+Gracias por su compra en Accesorios Victoria. Este es el comprobante de su venta:
 
 ${detalle}
 
@@ -326,7 +326,7 @@ Cualquier cosa, responda a este correo o escríbanos al 314 224 0339.
 
 Gracias por preferirnos.`;
   window.location.href='mailto:'+encodeURIComponent(v.correo)+
-    '?subject='+encodeURIComponent('Recibo de compra · Accesorios Victoria')+
+    '?subject='+encodeURIComponent('Comprobante de venta · Accesorios Victoria')+
     '&body='+encodeURIComponent(cuerpo);
 }
 function pintarTodo(){
@@ -370,8 +370,8 @@ function pintarTodo(){
         <td>${(v.items||[]).map(i=>esc(i.producto)+' · '+dinero(i.valor)).join('<br>')}</td>
         <td class="dinero">${dinero(v.total)}</td>
         <td style="white-space:nowrap">
-          <button class="mini" onclick='verRecibo("${v.id}")'>Ver recibo</button>
-          <button class="mini" onclick='enviarRecibo("${v.id}")'>Enviar recibo</button>
+          <button class="mini" onclick='verRecibo("${v.id}")'>Ver comprobante</button>
+          <button class="mini" onclick='enviarRecibo("${v.id}")'>Enviar comprobante</button>
           <button class="mini" onclick='editar("ventas","${v.id}")'>Editar</button>
           <button class="mini borrar" onclick='borrar("ventas","${v.id}")'>Borrar</button></td></tr>`),
       'Todavía no hay ventas registradas.');
