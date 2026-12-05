@@ -86,7 +86,10 @@
   </div>
   <main>
     <section id="vista-proveedores">
-      <div class="barra"><h2>Proveedores</h2><div class="acciones"><button onclick="abrirProveedor()">+ Nuevo proveedor</button></div></div>
+      <div class="barra"><h2>Proveedores</h2><div class="acciones">
+        <button onclick="abrirProveedor()">+ Nuevo proveedor</button>
+        <button class="sec" onclick="recuperarProveedores()">Recuperar proveedores anteriores</button>
+      </div></div>
       <div class="filtros">
         <input id="filtro-q-proveedores" placeholder="Buscar en proveedores…" oninput="setFiltro('proveedores','q',this.value)">
         <select id="filtro-campo-proveedores" onchange="setFiltro('proveedores','campo',this.value)"><option value="">Todas las categorías</option></select>
@@ -155,6 +158,21 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
 }));
 
 function setFiltro(t,c,v){filtros[t][c]=v;pintarTodo()}
+
+function recuperarProveedores(){
+  let viejos = {};
+  try { viejos = JSON.parse(localStorage.getItem('victoria_control_v2') || '{}'); } catch(e){}
+  const lista = viejos.proveedores || [];
+  if (!lista.length){ alert('No encontré proveedores guardados de la versión anterior.'); return; }
+  if (!confirm('Se agregarán ' + lista.length + ' proveedores de la versión anterior. ¿Continuar?')) return;
+  const existentes = new Set(datos.proveedores.map(p => (p.nombre || '').toLowerCase()));
+  let nuevos = 0;
+  lista.forEach(p => {
+    if (!existentes.has((p.nombre || '').toLowerCase())) { datos.proveedores.push(p); nuevos++; }
+  });
+  guardar(); pintarTodo();
+  alert(nuevos + ' proveedores recuperados.');
+}
 function coincide(o,t){
   const f=filtros[t];
   if(f.q&&!JSON.stringify(o).toLowerCase().includes(f.q.toLowerCase()))return false;
