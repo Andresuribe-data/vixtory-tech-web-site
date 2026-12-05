@@ -146,23 +146,75 @@ function guardar(){
   subirRespaldo();
 }
 
+let CLAVE_SYNC = localStorage.getItem('victoria_clave_sync') || '';
+let ultimaSync = localStorage.getItem('victoria_ultima_sync') || '';
 let temporizadorRespaldo=null, subiendo=false;
+let aplicandoNube = false;
+
+function marcarEstado(txt, color){
+  const s=document.getElementById('estadoRespaldo');
+  if(s){ s.textContent=txt; s.style.color=color||'#8C8779'; }
+}
+
+function pedirClaveSync(){
+  if (CLAVE_SYNC) return true;
+  const c = prompt('Clave de sincronización.\n\nUse la misma en todos sus equipos: lo que registre en uno aparecerá en los demás.');
+  if (!c) return false;
+  CLAVE_SYNC = c.trim();
+  localStorage.setItem('victoria_clave_sync', CLAVE_SYNC);
+  return true;
+}
+
+async function bajarCambios(silencioso){
+  if (!CLAVE_SYNC) return;
+  if (silencioso && document.querySelector('.modal')) return;  // no pisar una edición abierta
+  try{
+    const r = await fetch(SUPABASE_URL+'/rest/v1/rpc/victoria_leer',{
+      method:'POST', headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
+      body: JSON.stringify({p_clave: CLAVE_SYNC})});
+    if (!r.ok){ marcarEstado('Sin conexión','#E3A19F'); return; }
+    const filas = await r.json();
+    if (Array.isArray(filas) && filas.length){
+      const nube = filas[0].datos || {};
+      const actualizado = filas[0].actualizado || '';
+      if (!ultimaSync || actualizado > ultimaSync){
+        ultimaSync = actualizado;
+        localStorage.setItem('victoria_ultima_sync', actualizado);
+        datos = Object.assign({proveedores:[],productos:[],ventas:[],gastos:[]}, nube);
+        localStorage.setItem(CLAVE, JSON.stringify(datos));
+        pintarTodo();
+      }
+      marcarEstado('Sincronizado','#7EC18A');
+    } else {
+      marcarEstado('Sin datos en la nube','#8C8779');
+    }
+  }catch(e){ marcarEstado('Sin conexión','#E3A19F'); }
+}
+
+function iniciarSincronizacion(){
+  bajarCambios(true);
+  setInterval(()=>bajarCambios(true), 8000);
+}
 function subirRespaldo(){
   if(temporizadorRespaldo) clearTimeout(temporizadorRespaldo);
   temporizadorRespaldo=setTimeout(()=>{
     if(subiendo) return;
     subiendo=true;
-    const cuerpo={origen:'app-victoria', datos:datos};
-    fetch(SUPABASE_URL+'/rest/v1/victoria_respaldo',{
+    if (!CLAVE_SYNC){ subiendo=false; return; }
+    marcarEstado('Guardando…','#C9A227');
+    fetch(SUPABASE_URL+'/rest/v1/rpc/victoria_guardar',{
       method:'POST',
-      headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
-      body: JSON.stringify(cuerpo)
-    }).then(r=>{
-      if(r.ok){ const s=document.getElementById('estadoRespaldo'); if(s){s.textContent='Respaldo al día'; s.style.color='#7EC18A';} }
-      else { const s=document.getElementById('estadoRespaldo'); if(s){s.textContent='Respaldo con error'; s.style.color='#E3A19F';} }
-    }).catch(()=>{
-      const s=document.getElementById('estadoRespaldo'); if(s){s.textContent='Sin conexión al respaldo'; s.style.color='#E3A19F';}
-    }).finally(()=>{ subiendo=false; });
+      headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
+      body: JSON.stringify({p_clave: CLAVE_SYNC, p_datos: datos})
+    }).then(async r=>{
+      if(r.ok){
+        const sello = await r.json();
+        ultimaSync = String(sello).replace(/"/g,'');
+        localStorage.setItem('victoria_ultima_sync', ultimaSync);
+        marcarEstado('Sincronizado','#7EC18A');
+      } else { marcarEstado('Error al sincronizar','#E3A19F'); }
+    }).catch(()=>{ marcarEstado('Sin conexión','#E3A19F'); })
+     .finally(()=>{ subiendo=false; });
   }, 1500);
 }
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -178,7 +230,12 @@ document.getElementById('formLogin').addEventListener('submit',e=>{
   }else{document.getElementById('errorLogin').textContent='Usuario o clave incorrectos.'}
 });
 document.getElementById('btnSalir').addEventListener('click',()=>{sessionStorage.removeItem('victoria_sesion');location.reload()});
-function abrirApp(){document.getElementById('login').classList.add('oculto');document.getElementById('app').classList.remove('oculto');cargar();pintarTodo()}
+function abrirApp(){
+  document.getElementById('login').classList.add('oculto');
+  document.getElementById('app').classList.remove('oculto');
+  cargar(); pintarTodo();
+  if (pedirClaveSync()) iniciarSincronizacion();
+}
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('activo'));t.classList.add('activo');
   ['proveedores','productos','ventas','gastos'].forEach(n=>document.getElementById('vista-'+n).classList.toggle('oculto',n!==t.dataset.tab));
