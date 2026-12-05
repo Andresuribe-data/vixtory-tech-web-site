@@ -160,11 +160,22 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
 function setFiltro(t,c,v){filtros[t][c]=v;pintarTodo()}
 
 function recuperarProveedores(){
-  let viejos = {};
-  try { viejos = JSON.parse(localStorage.getItem('victoria_control_v2') || '{}'); } catch(e){}
-  const lista = viejos.proveedores || [];
-  if (!lista.length){ alert('No encontré proveedores guardados de la versión anterior.'); return; }
-  if (!confirm('Se agregarán ' + lista.length + ' proveedores de la versión anterior. ¿Continuar?')) return;
+  // busca proveedores en TODAS las versiones guardadas en este navegador
+  const llaves = ['victoria_control_v1','victoria_control_v2','victoria_control_v3'];
+  let lista = [], detalle = [];
+  llaves.forEach(k => {
+    let d = {};
+    try { d = JSON.parse(localStorage.getItem(k) || '{}'); } catch(e){}
+    const prov = d.proveedores || [];
+    if (prov.length){ detalle.push(k.replace('victoria_control_','') + ': ' + prov.length); lista = lista.concat(prov); }
+  });
+  if (!lista.length){
+    alert('En este navegador no hay proveedores guardados de ninguna versión.\n\n' +
+          'Si los cargó en otro equipo o en otro navegador, no viajan: cada navegador guarda los suyos. ' +
+          'Puede pasarlos con «Descargar respaldo» en el equipo donde los tenga, y «Restaurar respaldo» aquí.');
+    return;
+  }
+  if (!confirm('Encontré ' + lista.length + ' proveedores (' + detalle.join(' · ') + ').\n¿Los agrego? ¿Continuar?')) return;
   const existentes = new Set(datos.proveedores.map(p => (p.nombre || '').toLowerCase()));
   let nuevos = 0;
   lista.forEach(p => {
