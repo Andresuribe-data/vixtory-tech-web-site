@@ -75,6 +75,7 @@
     <h1>Accesorios Victoria · Control</h1>
     <div style="display:flex;align-items:center;gap:14px">
       <span class="quien" id="quien"></span>
+      <span class="quien" id="estadoRespaldo" style="color:#8C8779"></span>
       <button class="salir" id="btnSalir">Salir</button>
     </div>
   </header>
@@ -131,13 +132,39 @@
 <div id="modales"></div>
 <script>
 const CLAVE='victoria_control_v3', USUARIO='AndresUribeDiaz', CLAVE_OK='Andres1234';
+// respaldo en la nube (llave pública: la tabla solo acepta escrituras)
+const SUPABASE_URL='https://sixgprtmfrfgrzkpagym.supabase.co';
+const SUPABASE_KEY='sb_publishable_9h8jp7zHlYPqr5EYHbMTHA_Rx4Eq6og';
 const CATEGORIAS=['Pijamas','Ropa','Accesorios','Tecnología','Hogar','Personalizados'];
 const CON_TALLA=['Pijamas','Ropa'];
 let datos={proveedores:[],productos:[],ventas:[],gastos:[]};
 let filtros={proveedores:{q:'',campo:''},productos:{q:'',campo:''},ventas:{q:'',campo:''},gastos:{q:'',campo:''}};
 
 function cargar(){const g=localStorage.getItem(CLAVE);if(g){try{datos=Object.assign(datos,JSON.parse(g))}catch(e){}}}
-function guardar(){localStorage.setItem(CLAVE,JSON.stringify(datos))}
+function guardar(){
+  localStorage.setItem(CLAVE,JSON.stringify(datos));
+  subirRespaldo();
+}
+
+let temporizadorRespaldo=null, subiendo=false;
+function subirRespaldo(){
+  if(temporizadorRespaldo) clearTimeout(temporizadorRespaldo);
+  temporizadorRespaldo=setTimeout(()=>{
+    if(subiendo) return;
+    subiendo=true;
+    const cuerpo={origen:'app-victoria', datos:datos};
+    fetch(SUPABASE_URL+'/rest/v1/victoria_respaldo',{
+      method:'POST',
+      headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body: JSON.stringify(cuerpo)
+    }).then(r=>{
+      if(r.ok){ const s=document.getElementById('estadoRespaldo'); if(s){s.textContent='Respaldo al día'; s.style.color='#7EC18A';} }
+      else { const s=document.getElementById('estadoRespaldo'); if(s){s.textContent='Respaldo con error'; s.style.color='#E3A19F';} }
+    }).catch(()=>{
+      const s=document.getElementById('estadoRespaldo'); if(s){s.textContent='Sin conexión al respaldo'; s.style.color='#E3A19F';}
+    }).finally(()=>{ subiendo=false; });
+  }, 1500);
+}
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function dinero(n){return '$ '+Number(n||0).toLocaleString('es-CO')}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
