@@ -127,12 +127,13 @@
 </section>
 <div id="modales"></div>
 <script>
-const CLAVE='victoria_control_v2', USUARIO='AndresUribeDiaz', CLAVE_OK='Andres1234';
-const CATEGORIAS=['Pijamas','Accesorios','Tecnología','Hogar','Personalizados'];
+const CLAVE='victoria_control_v3', USUARIO='AndresUribeDiaz', CLAVE_OK='Andres1234';
+const CATEGORIAS=['Pijamas','Ropa','Accesorios','Tecnología','Hogar','Personalizados'];
+const CON_TALLA=['Pijamas','Ropa'];
 let datos={proveedores:[],productos:[],ventas:[],gastos:[]};
 let filtros={proveedores:{q:'',campo:''},productos:{q:'',campo:''},ventas:{q:'',campo:''},gastos:{q:'',campo:''}};
 
-function cargar(){const g=localStorage.getItem(CLAVE)||localStorage.getItem('victoria_control_v1');if(g){try{datos=Object.assign(datos,JSON.parse(g))}catch(e){}}}
+function cargar(){const g=localStorage.getItem(CLAVE);if(g){try{datos=Object.assign(datos,JSON.parse(g))}catch(e){}}}
 function guardar(){localStorage.setItem(CLAVE,JSON.stringify(datos))}
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function dinero(n){return '$ '+Number(n||0).toLocaleString('es-CO')}
@@ -210,7 +211,10 @@ function abrirProveedor(p){
 function abrirProducto(p){
   const caja=modal(p?'Editar producto':'Nuevo producto',
     campo('Nombre del producto','nombre',p&&p.nombre,'text','required')+
-    `<label>Categoría</label><select name="categoria" required>${opcionesCategoria(p&&p.categoria)}</select>`+
+    `<label>Categoría</label><select name="categoria" id="selCategoria" required>${opcionesCategoria(p&&p.categoria)}</select>`+
+    `<div id="bloqueTalla" class="${CON_TALLA.includes(p&&p.categoria)?'':'oculto'}">
+       <label>Talla</label><input name="talla" type="text" placeholder="Ej: S, M, L, 8, 10" value="${esc(p&&p.talla||'')}">
+     </div>`+
     campo('Precio de venta','precio',p&&p.precio,'number','min="0" step="100"')+
     campo('Costo','costo',p&&p.costo,'number','min="0" step="100"')+
     `<label>Proveedor</label><select name="proveedor"><option value="">— sin proveedor —</option>
@@ -219,8 +223,14 @@ function abrirProducto(p){
     campo('Enlace de la imagen en Instagram','imagen',p&&p.imagen,'url','placeholder="https://www.instagram.com/p/..."')+
     campo('Notas','notas',p&&p.notas),
     ca=>{const o=Object.fromEntries(new FormData(ca.querySelector('#formaModal')));
+      if(!CON_TALLA.includes(o.categoria))o.talla='';
       if(p)Object.assign(p,o);else datos.productos.push(Object.assign({id:id()},o));
       guardar();pintarTodo();ca.remove()});
+  const sel= caja.querySelector('#selCategoria');
+  if(sel) sel.addEventListener('change',()=>{
+    const b= caja.querySelector('#bloqueTalla');
+    if(b) b.classList.toggle('oculto',!CON_TALLA.includes(sel.value));
+  });
 }
 function filaIrem(prod,valor){return `<div class="item">
   <div><select name="producto"><option value="">— producto —</option>
@@ -346,7 +356,7 @@ function pintarTodo(){
     'Todavía no hay proveedores.');
 
   document.getElementById('tablaProductos').innerHTML=tabla(
-    ['Producto','Categoría','Cantidad','Proveedor','Costo','Precio','Margen','Enlace',''],
+    ['Producto','Categoría','Talla','Cantidad','Proveedor','Costo','Precio','Margen','Enlace',''],
     datos.productos.filter(p=>coincide(p,'productos')).map(p=>{
       const m=Number(p.precio||0)-Number(p.costo||0);
       const enlace=p.imagen?`<a href="${esc(p.imagen)}" target="_blank" rel="noopener" style="color:var(--oro-claro)">Ver publicación</a>`:'<span style="color:#6E6A5E">—</span>';
@@ -354,6 +364,7 @@ function pintarTodo(){
       const color = cant <= 0 ? '#E3A19F' : (cant <= 2 ? '#E5C07B' : 'var(--oro-claro)');
       return `<tr><td>${esc(p.nombre)}</td>
         <td>${p.categoria?`<span class="etiqueta">${esc(p.categoria)}</span>`:''}</td>
+        <td>${esc(p.talla||'—')}</td>
         <td><input type="number" min="0" step="1" value="${cant}" onchange="setCantidad('${p.id}', this.value)"
              style="width:78px;padding:6px 8px;text-align:center;color:${color};border-color:rgba(212,175,55,.35)"></td>
         <td>${esc(p.proveedor)}</td><td>${dinero(p.costo)}</td><td class="dinero">${dinero(p.precio)}</td>
@@ -402,7 +413,7 @@ function exportar(){
   a.download='respaldo-victoria-'+new Date().toISOString().slice(0,10)+'.json';a.click();
 }
 function exportarCatalogo(){
-  const lista=datos.productos.map(p=>({nombre:p.nombre||'',categoria:p.categoria||'',cantidad:p.cantidad||'0',precio:p.precio||'',imagen:p.imagen||'',proveedor:p.proveedor||''}));
+  const lista=datos.productos.map(p=>({nombre:p.nombre||'',categoria:p.categoria||'',talla:p.talla||'',cantidad:p.cantidad||'0',precio:p.precio||'',imagen:p.imagen||'',proveedor:p.proveedor||''}));
   const blob=new Blob([JSON.stringify(lista,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='catalogo_victoria_productos.json';a.click();
